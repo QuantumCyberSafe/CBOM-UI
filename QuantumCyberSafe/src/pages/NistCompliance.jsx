@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Award, CheckCircle2, Clock, FileText } from 'lucide-react'
+import { complianceApi, EXECUTIVE_REPORT_SUPPORTED } from '../api/compliance.api'
+import { titleCase } from '../api/format'
+import { useApi } from '../api/useApi'
+import { apiStateView } from '../components/apiState'
 import {
   CountUpNumber,
   SlidingTabPill,
@@ -9,24 +13,40 @@ import {
   TactileButton,
 } from '../components/animations'
 import ExecutiveReportModal from '../components/widgets/ExecutiveReportModal'
-import {
-  COMPLIANCE_STATUS_SUMMARY,
-  NIST_COMPLIANCE_CONTROLS,
-} from '../data/mockData'
 
-const STATUS_FILTERS = ['All', 'Compliant', 'In Progress']
+const TONE_BADGE = {
+  ok: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  gap: 'border-rose-200 bg-rose-50 text-rose-700',
+  open: 'border-blue-200 bg-blue-50 text-blue-700',
+  na: 'border-slate-200 bg-white text-slate-500',
+}
 
 export default function NistCompliance() {
   const [statusFilter, setStatusFilter] = useState('All')
   const [reportOpen, setReportOpen] = useState(false)
 
+  const state = useApi(
+    () => Promise.all([complianceApi.getSummary(), complianceApi.listControls({ page_size: 100 })]),
+    []
+  )
+  const summary = state.data?.[0]
+  const controls = useMemo(() => state.data?.[1]?.items || [], [state.data])
+
+  const statusFilters = useMemo(() => ['All', ...new Set(controls.map((c) => c.status))], [controls])
   const filteredControls = useMemo(
     () =>
       statusFilter === 'All'
-        ? NIST_COMPLIANCE_CONTROLS
-        : NIST_COMPLIANCE_CONTROLS.filter((c) => c.status === statusFilter),
-    [statusFilter]
+        ? controls
+        : controls.filter((c) => c.status === statusFilter),
+    [controls, statusFilter]
   )
+
+  // Counts over the controls returned by GET /compliance/controls.
+  const verifiedCount = controls.filter((c) => c.tone === 'ok').length
+  const firstOpenControl = controls.find((c) => c.tone === 'gap' || c.tone === 'open')
+  const bestPractices = summary?.items.find((i) => /best[-_]practices/.test(i.id))
+
+  const stateView = apiStateView(state, { title: 'compliance data' })
 
   return (
     <div className="space-y-6">
@@ -52,141 +72,155 @@ export default function NistCompliance() {
           </p>
         </div>
 
-        <TactileButton
+        {EXECUTIVE_REPORT_SUPPORTED && <TactileButton
           type="button"
           onClick={() => setReportOpen(true)}
           className="inline-flex items-center gap-2 self-start rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-sky-600 lg:self-center"
         >
           <FileText className="h-4 w-4" />
           <span>Executive Report Preview</span>
-        </TactileButton>
+        </TactileButton>}
       </div>
 
-      {/* Top Posture Summary */}
-      <StaggerContainer className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <StaggerItem>
-          <SpotlightCard className="QuantumCyberSafe-card h-full rounded-2xl border-emerald-200/80 p-5">
-            <p className="relative text-xs font-medium text-slate-500">
-              Overall Compliance
-            </p>
-            <p className="relative mt-2 font-display text-3xl font-bold text-emerald-600">
-              <CountUpNumber value={`${COMPLIANCE_STATUS_SUMMARY.score}%`} />
-            </p>
-            <p className="relative mt-1 text-[11px] text-slate-500">
-              Next audit scheduled {COMPLIANCE_STATUS_SUMMARY.nextAuditDate}
-            </p>
-          </SpotlightCard>
-        </StaggerItem>
+      {stateView || (
+        <>
+          {/* Top Posture Summary */}
+          <StaggerContainer className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <StaggerItem>
+              <SpotlightCard className="QuantumCyberSafe-card h-full rounded-2xl border-emerald-200/80 p-5">
+                <p className="relative text-xs font-medium text-slate-500">
+                  Overall Compliance
+                </p>
+                <p className="relative mt-2 font-display text-3xl font-bold text-emerald-600">
+                  <CountUpNumber value={summary.score === null ? '—' : `${summary.score}%`} />
+                </p>
+                <p className="relative mt-1 text-[11px] text-slate-500">
+                  {summary.score === null ? 'No scan evidence to assess yet' : summary.label}
+                </p>
+              </SpotlightCard>
+            </StaggerItem>
 
-        <StaggerItem>
-          <SpotlightCard className="QuantumCyberSafe-card h-full rounded-2xl p-5">
-            <p className="relative text-xs font-medium text-slate-500">
-              Controls Verified
-            </p>
-            <p className="relative mt-2 font-display text-3xl font-bold text-[#0B2249]">
-              <CountUpNumber value="4 / 5" />
-            </p>
-            <p className="relative mt-1 text-[11px] text-slate-500">
-              FIPS 204 CI/CD attestation rollout at 88%
-            </p>
-          </SpotlightCard>
-        </StaggerItem>
+            <StaggerItem>
+              <SpotlightCard className="QuantumCyberSafe-card h-full rounded-2xl p-5">
+                <p className="relative text-xs font-medium text-slate-500">
+                  Controls Verified
+                </p>
+                <p className="relative mt-2 font-display text-3xl font-bold text-[#0B2249]">
+                  <CountUpNumber value={`${verifiedCount} / ${controls.length}`} />
+                </p>
+                <p className="relative mt-1 text-[11px] text-slate-500">
+                  {firstOpenControl
+                    ? `${firstOpenControl.control}: ${firstOpenControl.status}`
+                    : 'No open controls'}
+                </p>
+              </SpotlightCard>
+            </StaggerItem>
 
-        <StaggerItem>
-          <SpotlightCard className="QuantumCyberSafe-card h-full rounded-2xl p-5">
-            <p className="relative text-xs font-medium text-slate-500">
-              Industry Best Practices
-            </p>
-            <p className="relative mt-2 font-display text-3xl font-bold text-blue-700">
-              Aligned
-            </p>
-            <p className="relative mt-1 text-[11px] text-slate-500">
-              CycloneDX 1.6 CBOM &amp; TLS 1.3 hybrid ready
-            </p>
-          </SpotlightCard>
-        </StaggerItem>
-      </StaggerContainer>
+            <StaggerItem>
+              <SpotlightCard className="QuantumCyberSafe-card h-full rounded-2xl p-5">
+                <p className="relative text-xs font-medium text-slate-500">
+                  Industry Best Practices
+                </p>
+                <p className="relative mt-2 font-display text-3xl font-bold text-blue-700">
+                  {bestPractices ? titleCase(bestPractices.status) : 'Not assessed'}
+                </p>
+                <p className="relative mt-1 text-[11px] text-slate-500">
+                  {bestPractices?.detail || 'No best-practice assessment reported.'}
+                </p>
+              </SpotlightCard>
+            </StaggerItem>
+          </StaggerContainer>
 
-      {/* Controls Ledger */}
-      <div className="QuantumCyberSafe-card rounded-2xl p-6">
-        <div className="flex flex-col justify-between gap-3 border-b border-blue-100 pb-4 sm:flex-row sm:items-center">
-          <h2 className="font-display text-base font-bold text-[#0B2249]">
-            Post-Quantum Compliance Controls
-          </h2>
-          <div className="inline-flex rounded-xl border border-blue-200 bg-[#F8FAFF] p-1">
-            {STATUS_FILTERS.map((status) => {
-              const active = statusFilter === status
-              return (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => setStatusFilter(status)}
-                  className={`relative rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
-                    active ? 'text-white' : 'text-slate-600 hover:text-blue-700'
-                  }`}
-                >
-                  {active && (
-                    <SlidingTabPill
-                      layoutId="nist-status-tab"
-                      className="absolute inset-0 rounded-lg bg-[#4B43E9] shadow-sm"
-                    />
-                  )}
-                  <span className="relative z-10">{status}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        <div className="mt-4 space-y-3">
-          {filteredControls.map((ctrl) => (
-            <div
-              key={ctrl.id}
-              className="flex flex-col justify-between gap-3 rounded-xl border border-blue-100 bg-[#F8FAFF] p-4 md:flex-row md:items-center"
-            >
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-blue-700">
-                    {ctrl.id}
-                  </span>
-                  <span className="rounded-full border border-blue-200 bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-blue-700">
-                    {ctrl.framework}
-                  </span>
-                </div>
-                <h3 className="text-sm font-bold text-[#0B2249]">
-                  {ctrl.control}
-                </h3>
-                <p className="text-xs text-slate-600">{ctrl.evidence}</p>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-3">
-                <span className="font-mono text-sm font-bold text-[#0B2249]">
-                  {ctrl.coverage}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold ${
-                    ctrl.status === 'Compliant'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                      : 'border-blue-200 bg-blue-50 text-blue-700'
-                  }`}
-                >
-                  {ctrl.status === 'Compliant' ? (
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                  ) : (
-                    <Clock className="h-3.5 w-3.5" />
-                  )}
-                  {ctrl.status}
-                </span>
+          {/* Controls Ledger */}
+          <div className="QuantumCyberSafe-card rounded-2xl p-6">
+            <div className="flex flex-col justify-between gap-3 border-b border-blue-100 pb-4 sm:flex-row sm:items-center">
+              <h2 className="font-display text-base font-bold text-[#0B2249]">
+                Post-Quantum Compliance Controls
+              </h2>
+              <div className="inline-flex rounded-xl border border-blue-200 bg-[#F8FAFF] p-1">
+                {statusFilters.map((status) => {
+                  const active = statusFilter === status
+                  return (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => setStatusFilter(status)}
+                      className={`relative rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                        active ? 'text-white' : 'text-slate-600 hover:text-blue-700'
+                      }`}
+                    >
+                      {active && (
+                        <SlidingTabPill
+                          layoutId="nist-status-tab"
+                          className="absolute inset-0 rounded-lg bg-[#4B43E9] shadow-sm"
+                        />
+                      )}
+                      <span className="relative z-10">{status}</span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
-          ))}
-        </div>
-      </div>
 
-      <ExecutiveReportModal
+            <div className="mt-4 space-y-3">
+              {filteredControls.map((ctrl) => (
+                <div
+                  key={ctrl.id}
+                  className="flex flex-col justify-between gap-3 rounded-xl border border-blue-100 bg-[#F8FAFF] p-4 md:flex-row md:items-center"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-blue-700">
+                        {ctrl.id}
+                      </span>
+                      <span className="rounded-full border border-blue-200 bg-white px-2.5 py-0.5 text-[10.5px] font-semibold text-blue-700">
+                        {ctrl.framework}
+                      </span>
+                    </div>
+                    <h3 className="text-sm font-bold text-[#0B2249]">
+                      {ctrl.control}
+                    </h3>
+                    <p className="text-xs text-slate-600">{ctrl.evidence}</p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span className="font-mono text-sm font-bold text-[#0B2249]">
+                      {ctrl.coverage}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                        TONE_BADGE[ctrl.tone] || TONE_BADGE.open
+                      }`}
+                    >
+                      {ctrl.tone === 'ok' ? (
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      ) : (
+                        <Clock className="h-3.5 w-3.5" />
+                      )}
+                      {ctrl.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+
+              {summary.disclaimer && (
+                <p className="pt-1 text-[11px] text-slate-500">{summary.disclaimer}</p>
+              )}
+
+              {filteredControls.length === 0 && (
+                <div className="rounded-xl border border-dashed border-blue-200 p-8 text-center text-xs text-slate-500">
+                  No compliance controls match this filter.
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+
+      {EXECUTIVE_REPORT_SUPPORTED && <ExecutiveReportModal
         isOpen={reportOpen}
         onClose={() => setReportOpen(false)}
-      />
+      />}
     </div>
   )
 }

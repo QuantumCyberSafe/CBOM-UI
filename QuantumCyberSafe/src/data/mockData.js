@@ -1365,6 +1365,193 @@ export const CONNECTORS_CATALOG = [
   },
 ]
 
+// ---- Overview Security Graph widget sample data (moved from SecurityGraphWidget.jsx) ----
 
+export const SECURITY_GRAPH_VULNERABILITIES = [
+  { id: 'cve-1', label: 'CVE-2021-36222', severity: 'Critical', pkg: 'krb5-libs', asset: 'Amazon ECR Image' },
+  { id: 'cve-2', label: 'CVE-2021-3711', severity: 'Critical', pkg: 'openssl', asset: 'Amazon ECR Image' },
+  { id: 'cve-3', label: 'CVE-2020-49303', severity: 'High', pkg: 'libcrypto', asset: 'AWS ECR Image' },
+  { id: 'cve-4', label: 'CVE-2024-30900', severity: 'Critical', pkg: 'xz-utils', asset: 'Kubernetes Pod' },
+  { id: 'cve-5', label: 'CVE-2023-44487', severity: 'High', pkg: 'nghttp2', asset: 'API Gateway' },
+  { id: 'cve-6', label: 'CVE-2022-3602', severity: 'High', pkg: 'openssl-3', asset: 'Domain Controller' },
+  { id: 'cve-7', label: 'CVE-2023-38545', severity: 'Critical', pkg: 'libcurl', asset: 'Kubernetes Pod' },
+  { id: 'cve-8', label: 'CVE-2021-44228', severity: 'Critical', pkg: 'log4j-core', asset: 'API Gateway' },
+  { id: 'cve-9', label: 'CVE-2024-21626', severity: 'High', pkg: 'runc', asset: 'Amazon ECR Image' },
+]
 
+export const SECURITY_GRAPH_NODES = [
+  {
+    id: 'k8s-pod',
+    label: 'Kubernetes Pod',
+    category: 'Compute',
+    severity: 'High',
+    x: 88,
+    y: 44,
+    tone: 'indigo',
+    detail: 'eks-prod-cluster / auth-pod-7f9b',
+  },
+  {
+    id: 'iam-role',
+    label: 'IAM Identity',
+    category: 'Identity',
+    severity: 'Medium',
+    x: 192,
+    y: 42,
+    tone: 'violet',
+    detail: 'Role: EKSWorkerNodeRole',
+  },
+  {
+    id: 'ecr-central',
+    label: 'Amazon ECR Image',
+    category: 'Container',
+    severity: 'Critical',
+    x: 292,
+    y: 48,
+    tone: 'purple',
+    detail: 'prod-auth-api:v4.12 (sha256:9f2a...)',
+  },
+  {
+    id: 'api-gw',
+    label: 'API Gateway',
+    category: 'Network',
+    severity: 'High',
+    x: 392,
+    y: 54,
+    tone: 'teal',
+    detail: 'api-gateway.prod.internal:443',
+  },
+  {
+    id: 'aws-ecr',
+    label: 'AWS ECR Image',
+    category: 'Registry',
+    severity: 'Critical',
+    x: 56,
+    y: 126,
+    tone: 'rose',
+    detail: '849201948210.dkr.ecr.us-east-1',
+  },
+  {
+    id: 'domain-ctrl',
+    label: 'Domain Controller',
+    category: 'Identity',
+    severity: 'High',
+    x: 112,
+    y: 196,
+    tone: 'blue',
+    detail: 'dc01.corp.internal (Kerberos / TLS)',
+  },
+  {
+    id: 'kms-key',
+    label: 'KMS Key Ring',
+    category: 'Crypto',
+    severity: 'Medium',
+    x: 78,
+    y: 256,
+    tone: 'orange',
+    detail: 'alias/QuantumCyberSafe-prod-rsa2048',
+  },
+  {
+    id: 'data-findings-top',
+    label: 'Data Findings',
+    category: 'Data',
+    severity: 'Low',
+    x: 416,
+    y: 138,
+    tone: 'emerald',
+    detail: 'Secrets & TLS Keystore Exposure Check',
+  },
+  {
+    id: 'data-findings-bottom',
+    label: 'Data Findings',
+    category: 'Data',
+    severity: 'Low',
+    x: 396,
+    y: 248,
+    tone: 'emerald',
+    detail: 'S3 Audit Bucket Encryption Verified',
+  },
+]
 
+export const SECURITY_GRAPH_EDGES = [
+  { from: 'k8s-pod', to: 'iam-role', color: '#94A3B8' },
+  { from: 'iam-role', to: 'ecr-central', color: '#94A3B8' },
+  { from: 'ecr-central', to: 'api-gw', color: '#94A3B8' },
+  { from: 'k8s-pod', to: 'aws-ecr', color: '#94A3B8' },
+  { from: 'aws-ecr', to: 'domain-ctrl', color: '#60A5FA' },
+  { from: 'domain-ctrl', to: 'kms-key', color: '#F59E0B' },
+  { from: 'api-gw', to: 'data-findings-top', color: '#34D399' },
+  { from: 'data-findings-top', to: 'data-findings-bottom', color: '#10B981' },
+]
+
+export const SECURITY_GRAPH_TOTAL_RESULTS = 840
+export const SECURITY_GRAPH_PREVIEW_RESULTS = 50
+
+// ---- Customer Feedback sample entries (moved from CustomerFeedback.jsx) ----
+
+export const CUSTOMER_FEEDBACK_ENTRIES = [
+  {
+    id: 'fb-001',
+    name: 'Dr. Arthur Vance',
+    role: 'Chief Information Officer',
+    organisation: 'HealthIT Solutions Ltd',
+    category: 'PQC Migration',
+    rating: 5,
+    date: 'Dec 11, 2026',
+    verified: true,
+    helpful: 18,
+    comment:
+      'QuantumCyberSafe mapped 1,200+ cryptographic assets across our clinical cloud workloads in a single afternoon. The FIPS 203/204 migration roadmap gave our board immediate clarity on timelines.',
+  },
+  {
+    id: 'fb-002',
+    name: 'Elena Rostova',
+    role: 'VP of Cryptography & Infrastructure',
+    organisation: 'Meridian Capital Group',
+    category: 'CBOM Discovery',
+    rating: 5,
+    date: 'Dec 9, 2026',
+    verified: true,
+    helpful: 14,
+    comment:
+      'CycloneDX 1.6 CBOM exports saved our audit team weeks of manual spreadsheet reconciliation. Discovering RSA-2048 keys inside legacy microservices was seamless.',
+  },
+  {
+    id: 'fb-003',
+    name: 'Marcus Thorne',
+    role: 'Principal Security Architect',
+    organisation: 'GovNet Digital Assurance',
+    category: 'Compliance & Reports',
+    rating: 5,
+    date: 'Dec 6, 2026',
+    verified: true,
+    helpful: 11,
+    comment:
+      'The NIST IR 8547 and CNSA 2.0 compliance alignment tracking is concise and actionable. We now review the posture metrics in every weekly security governance sync.',
+  },
+  {
+    id: 'fb-004',
+    name: 'Priya Nair',
+    role: 'Director of Cloud Security',
+    organisation: 'Aegis FinTech Systems',
+    category: 'TLS Scanner',
+    rating: 4,
+    date: 'Dec 3, 2026',
+    verified: true,
+    helpful: 9,
+    comment:
+      'Live TLS handshake inspection immediately surfaced two legacy VPN endpoints still accepting deprecated suites. Remediation guidance was clear for our network operations team.',
+  },
+  {
+    id: 'fb-005',
+    name: 'David Chen',
+    role: 'Head of Platform Engineering',
+    organisation: 'Nordic BioLabs',
+    category: 'General Platform',
+    rating: 5,
+    date: 'Nov 28, 2026',
+    verified: true,
+    helpful: 7,
+    comment:
+      'Clean interface, fast asset search, and zero friction getting our AWS, Azure, and Kubernetes connectors online for continuous monitoring.',
+  },
+]

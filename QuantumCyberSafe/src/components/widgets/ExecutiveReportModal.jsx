@@ -7,67 +7,22 @@ import {
   FileText,
   X,
 } from 'lucide-react'
+import { complianceApi } from '../../api/compliance.api'
+import { formatNumber } from '../../api/format'
+import { useApi } from '../../api/useApi'
 import { useMigration } from '../../context/useMigration'
-import {
-  COMPLIANCE_STATUS_SUMMARY,
-  HERO_POSTURE,
-  NIST_COMPLIANCE_CONTROLS,
-  OVERVIEW_KPI_CARDS,
-} from '../../data/mockData'
-
-function downloadCsvReport(progressPercent) {
-  const rows = [
-    ['Section', 'Metric / Control', 'Value / Coverage', 'Status'],
-    [
-      'Executive Posture',
-      'Overall Quantum Readiness',
-      `${HERO_POSTURE.readinessPercent}%`,
-      HERO_POSTURE.readinessStatus,
-    ],
-    [
-      'Executive Posture',
-      'PQC Migration Progress',
-      `${progressPercent}%`,
-      'Active',
-    ],
-    [
-      'Compliance',
-      'Overall Compliance Score',
-      `${COMPLIANCE_STATUS_SUMMARY.score}%`,
-      COMPLIANCE_STATUS_SUMMARY.label,
-    ],
-    ...OVERVIEW_KPI_CARDS.map((kpi) => [
-      'KPI',
-      kpi.title,
-      kpi.value,
-      kpi.subtitle,
-    ]),
-    ...NIST_COMPLIANCE_CONTROLS.map((ctrl) => [
-      ctrl.framework,
-      ctrl.control,
-      ctrl.coverage,
-      ctrl.status,
-    ]),
-  ]
-
-  const csv = rows
-    .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-    .join('\n')
-
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = 'QuantumCyberSafe-executive-security-report.csv'
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
-}
+import { apiStateView } from '../apiState'
 
 export default function ExecutiveReportModal({ isOpen, onClose }) {
   const { progressPercent } = useMigration()
-  const [downloadStatus, setDownloadStatus] = useState('')
+  const [downloadStatus, setDownloadStatus] = useState(null) // { kind: 'ok' | 'error', text }
+  const [downloading, setDownloading] = useState('')
+  const reportState = useApi(
+    () => (isOpen ? complianceApi.getExecutiveReport() : Promise.resolve(null)),
+    [isOpen]
+  )
+  const report = reportState.data
+  const migrationPct = progressPercent ?? report?.migrationProgressPercent
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -80,18 +35,29 @@ export default function ExecutiveReportModal({ isOpen, onClose }) {
 
   if (!isOpen) return null
 
-  function handleDownloadCsv() {
-    downloadCsvReport(progressPercent)
-    setDownloadStatus('Downloaded QuantumCyberSafe-executive-security-report.csv')
-    window.setTimeout(() => setDownloadStatus(''), 3500)
+  async function handleDownload(format) {
+    if (downloading) return
+    setDownloading(format)
+    try {
+      const res = await complianceApi.downloadExecutiveReport(format, {
+        report,
+        migrationProgressPercent: progressPercent,
+      })
+      setDownloadStatus({
+        kind: 'ok',
+        text: res.simulated
+          ? `Demo mode: PDF generation needs the backend (${res.filename} not created).`
+          : `Downloaded ${res.filename}`,
+      })
+    } catch (err) {
+      setDownloadStatus({ kind: 'error', text: `Download failed: ${err.message}` })
+    } finally {
+      setDownloading('')
+      window.setTimeout(() => setDownloadStatus(null), 4500)
+    }
   }
 
-  function handleDownloadPdf() {
-    setDownloadStatus(
-      'Generated QuantumCyberSafe-executive-security-report.pdf (Simulated Executive Brief)'
-    )
-    window.setTimeout(() => setDownloadStatus(''), 3500)
-  }
+  const stateView = apiStateView(reportState, { title: 'the executive report', compact: true })
 
   return (
     <div
@@ -119,8 +85,8 @@ export default function ExecutiveReportModal({ isOpen, onClose }) {
                 Executive Security Report Preview
               </h2>
               <p className="text-xs text-slate-500">
-                QuantumCyberSafe Posture &amp; NIST Compliance Attestation &bull;
-                Dec 9, 2026
+                QuantumCyberSafe Posture &amp; NIST Compliance Attestation &bull;{' '}
+                {report?.generatedAt ?? '—'}
               </p>
             </div>
           </div>
@@ -136,73 +102,86 @@ export default function ExecutiveReportModal({ isOpen, onClose }) {
         </div>
 
         {/* Report Body */}
-        <div className="mt-5 max-h-[58vh] space-y-4 overflow-y-auto pr-1">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
-              <p className="text-[11px] font-medium text-slate-600">
-                Compliance Score
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold text-emerald-600">
-                {COMPLIANCE_STATUS_SUMMARY.score}%
-              </p>
-              <p className="text-[11px] text-slate-500">
-                NIST PQC &amp; CNSA 2.0
-              </p>
+        {stateView ? <div className="mt-5">{stateView}</div> : (
+          <div className="mt-5 max-h-[58vh] space-y-4 overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+                <p className="text-[11px] font-medium text-slate-600">
+                  Compliance Score
+                </p>
+                <p className="mt-1 font-display text-2xl font-bold text-emerald-600">
+                  {report.complianceScore}%
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  NIST PQC &amp; CNSA 2.0
+                </p>
+              </div>
+              <div className="rounded-xl border border-blue-200 bg-[#F4F8FF] p-3.5">
+                <p className="text-[11px] font-medium text-slate-600">
+                  Overall Readiness
+                </p>
+                <p className="mt-1 font-display text-2xl font-bold text-[#0B2249]">
+                  {report.readinessPercent ?? '—'}%
+                </p>
+                <p className="text-[11px] text-blue-700">
+                  {report.readinessStatus}
+                  {report.readinessDelta ? ` (${report.readinessDelta})` : ''}
+                </p>
+              </div>
+              <div className="rounded-xl border border-blue-200 bg-[#F4F8FF] p-3.5">
+                <p className="text-[11px] font-medium text-slate-600">
+                  Migration Complete
+                </p>
+                <p className="mt-1 font-display text-2xl font-bold text-blue-600">
+                  {migrationPct ?? '—'}%
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  {report.totalAssets !== null ? `${formatNumber(report.totalAssets)} Crypto Assets` : 'Asset count unavailable'}
+                </p>
+              </div>
             </div>
-            <div className="rounded-xl border border-blue-200 bg-[#F4F8FF] p-3.5">
-              <p className="text-[11px] font-medium text-slate-600">
-                Overall Readiness
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold text-[#0B2249]">
-                {HERO_POSTURE.readinessPercent}%
-              </p>
-              <p className="text-[11px] text-blue-700">
-                {HERO_POSTURE.readinessStatus} ({HERO_POSTURE.readinessDelta})
-              </p>
-            </div>
-            <div className="rounded-xl border border-blue-200 bg-[#F4F8FF] p-3.5">
-              <p className="text-[11px] font-medium text-slate-600">
-                Migration Complete
-              </p>
-              <p className="mt-1 font-display text-2xl font-bold text-blue-600">
-                {progressPercent}%
-              </p>
-              <p className="text-[11px] text-slate-500">1,248 Crypto Assets</p>
+
+            <div className="rounded-xl border border-blue-100 bg-[#F8FAFF] p-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-blue-700">
+                Control &amp; Standard Breakdown
+              </h3>
+              <div className="mt-3 space-y-2.5">
+                {report.controls.map((ctrl) => (
+                  <div
+                    key={ctrl.id}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-blue-100 bg-white px-3 py-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#0B2249]">
+                        {ctrl.framework}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-500">
+                        {ctrl.control}
+                      </p>
+                    </div>
+                    <span className="shrink-0 font-mono font-bold text-emerald-600">
+                      {ctrl.coverage}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-blue-100 bg-[#F8FAFF] p-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-blue-700">
-              Control &amp; Standard Breakdown
-            </h3>
-            <div className="mt-3 space-y-2.5">
-              {NIST_COMPLIANCE_CONTROLS.map((ctrl) => (
-                <div
-                  key={ctrl.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-blue-100 bg-white px-3 py-2 text-xs"
-                >
-                  <div className="min-w-0">
-                    <p className="font-semibold text-[#0B2249]">
-                      {ctrl.framework}
-                    </p>
-                    <p className="truncate text-[11px] text-slate-500">
-                      {ctrl.control}
-                    </p>
-                  </div>
-                  <span className="shrink-0 font-mono font-bold text-emerald-600">
-                    {ctrl.coverage}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        )}
 
         {/* Download Status Banner */}
         {downloadStatus && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-800">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-            <span>{downloadStatus}</span>
+          <div
+            role={downloadStatus.kind === 'ok' ? 'status' : 'alert'}
+            className={`mt-4 flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium ${
+              downloadStatus.kind === 'ok'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-rose-200 bg-rose-50 text-rose-700'
+            }`}
+          >
+            <CheckCircle2 className={`h-4 w-4 shrink-0 ${downloadStatus.kind === 'ok' ? 'text-emerald-600' : 'text-rose-500'}`} />
+            <span>{downloadStatus.text}</span>
           </div>
         )}
 
@@ -211,7 +190,8 @@ export default function ExecutiveReportModal({ isOpen, onClose }) {
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={handleDownloadPdf}
+              onClick={() => handleDownload('pdf')}
+              disabled={Boolean(downloading) || !report}
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-sky-600"
             >
               <FileText className="h-3.5 w-3.5" />
@@ -219,7 +199,8 @@ export default function ExecutiveReportModal({ isOpen, onClose }) {
             </button>
             <button
               type="button"
-              onClick={handleDownloadCsv}
+              onClick={() => handleDownload('csv')}
+              disabled={Boolean(downloading) || !report}
               className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700 transition hover:border-blue-400 hover:bg-blue-100"
             >
               <FileSpreadsheet className="h-3.5 w-3.5" />

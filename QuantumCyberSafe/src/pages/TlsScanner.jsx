@@ -27,6 +27,9 @@ import { LivePulseDot, SkeletonShimmer, TactileButton } from '../components/anim
 import { ClassificationBadge, RiskLevelBadge } from '../components/CryptoBadges'
 
 const NAME_PREFIX = 'TLS scan: '
+// scans started here ("TLS scan: a, b") or through POST /tls/scan ("TLS scan host:port")
+const TLS_NAME = /^TLS scan:? /
+const tlsLabel = (name) => (name || '').replace(TLS_NAME, '')
 const TERMINAL = new Set(['completed', 'partial', 'failed', 'cancelled'])
 const SEVERITY_RANK = { critical: 5, high: 4, medium: 3, low: 2, informational: 1, unknown: 0 }
 const WORST_STYLES = {
@@ -451,7 +454,7 @@ export default function TlsScanner() {
   const [status, setStatus] = useState(null)
 
   const history = useApi(() => api.listScans({ page_size: 50 }), [])
-  const tlsScans = (history.data?.items || []).filter((s) => (s.name || '').startsWith(NAME_PREFIX))
+  const tlsScans = (history.data?.items || []).filter((s) => TLS_NAME.test(s.name || ''))
   const selectedId = activeScanId || tlsScans[0]?.id || null
 
   // Poll the selected scan until it reaches a terminal state.
@@ -589,7 +592,7 @@ export default function TlsScanner() {
             <>
               {selectedScan && (
                 <p className="mb-3 font-mono text-sm font-bold text-[#0B2249]">
-                  {selectedScan.name.slice(NAME_PREFIX.length)}
+                  {tlsLabel(selectedScan.name)}
                 </p>
               )}
               <ScanResults key={selectedId} scanId={selectedId} status={status?.id === selectedId ? status : null} />
@@ -636,7 +639,7 @@ export default function TlsScanner() {
                 >
                   <div className="min-w-0">
                     <p className="truncate font-mono text-xs font-bold text-[#0B2249]">
-                      {item.name.slice(NAME_PREFIX.length)}
+                      {tlsLabel(item.name)}
                     </p>
                     <p className="mt-0.5 truncate text-[11px] text-slate-500">
                       {formatRelative(item.finished_at || item.created_at)}

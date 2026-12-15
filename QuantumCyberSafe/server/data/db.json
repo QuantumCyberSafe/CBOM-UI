@@ -1,0 +1,1423 @@
+{
+  "configurations": [
+    {
+      "id": "cfg-managed-001",
+      "name": "QuantumCyberSafe connectors",
+      "description": "Connectors managed from the QuantumCyberSafe web UI",
+      "options": {
+        "managed_by": "QuantumCyberSafe-ui"
+      },
+      "providers": [
+        {
+          "id": "prv-aws-01",
+          "provider": "aws",
+          "label": "aws-prod",
+          "auth_method": "fixture",
+          "enabled": true,
+          "settings": {
+            "regions": [
+              "us-east-1",
+              "eu-west-1"
+            ]
+          },
+          "credential_identifiers": {
+            "account": "prod-core-1042"
+          },
+          "credentials_configured": true,
+          "credentials_last_validated_at": "2026-12-14T14:59:51.261Z"
+        },
+        {
+          "id": "prv-azure-01",
+          "provider": "azure",
+          "label": "azure-eastus",
+          "auth_method": "fixture",
+          "enabled": true,
+          "settings": {
+            "subscription_ids": [
+              "sub-prod-eastus"
+            ]
+          },
+          "credential_identifiers": {
+            "subscription": "sub-prod-eastus"
+          },
+          "credentials_configured": true,
+          "credentials_last_validated_at": "2026-12-14T14:59:51.261Z"
+        },
+        {
+          "id": "prv-gcp-01",
+          "provider": "gcp",
+          "label": "gcp-sec",
+          "auth_method": "fixture",
+          "enabled": true,
+          "settings": {
+            "project_ids": [
+              "QuantumCyberSafe-prod-sec"
+            ],
+            "locations": [
+              "global",
+              "us-central1"
+            ]
+          },
+          "credential_identifiers": {
+            "project": "QuantumCyberSafe-prod-sec"
+          },
+          "credentials_configured": true,
+          "credentials_last_validated_at": "2026-12-14T14:59:51.261Z"
+        },
+        {
+          "id": "prv-k8s-01",
+          "provider": "kubernetes",
+          "label": "aks-prod-eastus",
+          "auth_method": "fixture",
+          "enabled": true,
+          "settings": {
+            "cluster_name": "aks-prod-eastus"
+          },
+          "credential_identifiers": {
+            "cluster": "aks-prod-eastus"
+          },
+          "credentials_configured": false
+        },
+        {
+          "id": "prv-net-01",
+          "provider": "network",
+          "label": "edge-tls",
+          "auth_method": "fixture",
+          "enabled": true,
+          "settings": {
+            "targets": [
+              "edge-portal.QuantumCyberSafe.io:443",
+              "legacy-vpn.QuantumCyberSafe.io:443"
+            ],
+            "tls_ports": [
+              443
+            ],
+            "ssh_ports": [
+              22
+            ],
+            "exposure": "internet"
+          },
+          "credential_identifiers": {},
+          "credentials_configured": false
+        }
+      ]
+    }
+  ],
+  "scans": [
+    {
+      "id": "scan-2026-002",
+      "name": "Enterprise CBOM & TLS Discovery Scan",
+      "configuration_id": "cfg-managed-001",
+      "status": "completed",
+      "phase": "completed",
+      "progress_pct": 100,
+      "providers": [
+        "aws",
+        "azure",
+        "gcp",
+        "kubernetes",
+        "network",
+        "snowflake",
+        "database",
+        "host",
+        "application"
+      ],
+      "started_at": "2026-12-14T15:47:51.262Z",
+      "created_at": "2026-12-14T15:47:51.262Z",
+      "finished_at": "2026-12-14T15:59:51.260Z",
+      "duration_seconds": 18.4,
+      "totals": {
+        "assets": 17,
+        "findings": 10
+      },
+      "assets": [
+        {
+          "asset_id": "ast-aws-acm-001",
+          "asset_name": "api-gateway-prod.QuantumCyberSafe.io",
+          "provider": "aws",
+          "asset_type": "certificate",
+          "algorithm": "RSA-2048",
+          "algorithm_family": "RSA",
+          "key_size": 2048,
+          "signature_algorithm": "SHA256withRSA",
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "acceptable",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "authentication",
+          "exposure": "internet",
+          "affected_layer": "edge",
+          "evidence_source": "aws:acm:describe-certificate",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "validity_end": "2027-02-16T17:59:51.259Z",
+          "location": {
+            "account": "prod-core-1042",
+            "region": "us-east-1",
+            "service": "API Gateway / ACM",
+            "host": "api-gateway-prod.QuantumCyberSafe.io",
+            "port": 443,
+            "resource_name": "arn:aws:acm:us-east-1:1042:certificate/89f2a1"
+          },
+          "certificate_metadata": {
+            "is_ca": false,
+            "chain_position": 0,
+            "subject": "CN=api-gateway-prod.QuantumCyberSafe.io",
+            "issuer": "CN=Amazon RSA 2048 M02, O=Amazon, C=US",
+            "public_key_algorithm": "RSA",
+            "public_key_size": 2048,
+            "signature_algorithm": "sha256WithRSAEncryption",
+            "not_after": "2027-02-16T17:59:51.259Z",
+            "subject_alternative_names": [
+              "api-gateway-prod.QuantumCyberSafe.io",
+              "*.api.QuantumCyberSafe.io"
+            ]
+          },
+          "attributes": {
+            "chain_trusted": true
+          }
+        },
+        {
+          "asset_id": "ast-aws-kms-002",
+          "asset_name": "kms/payments-signing-ecc-p256",
+          "provider": "aws",
+          "asset_type": "key",
+          "algorithm": "ECDSA-P256",
+          "algorithm_family": "ECC",
+          "key_size": 256,
+          "curve": "secp256r1",
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "acceptable",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "signature",
+          "exposure": "internal",
+          "affected_layer": "cloud_kms",
+          "evidence_source": "aws:kms:describe-key",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "account": "fin-core-2091",
+            "region": "us-east-1",
+            "service": "AWS KMS",
+            "resource_name": "alias/payments-jwt-signer"
+          }
+        },
+        {
+          "asset_id": "ast-aws-s3-003",
+          "asset_name": "vault-data-encryption-dek",
+          "provider": "aws",
+          "asset_type": "key",
+          "algorithm": "AES-256-GCM",
+          "algorithm_family": "AES",
+          "key_size": 256,
+          "quantum_classification": "classical",
+          "classical_status": "recommended",
+          "nist_quantum_level": 5,
+          "cryptographic_purpose": "data_at_rest_encryption",
+          "exposure": "internal",
+          "affected_layer": "storage",
+          "evidence_source": "aws:kms:list-keys",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "account": "prod-core-1042",
+            "region": "us-east-1",
+            "service": "AWS KMS / S3",
+            "resource_name": "alias/prod-s3-master-aes256"
+          }
+        },
+        {
+          "asset_id": "ast-k8s-envoy-004",
+          "asset_name": "mesh-hybrid-kem-ingress",
+          "provider": "kubernetes",
+          "asset_type": "protocol",
+          "algorithm": "X25519MLKEM768",
+          "algorithm_family": "ML-KEM",
+          "key_size": 768,
+          "quantum_classification": "post_quantum",
+          "classical_status": "recommended",
+          "nist_quantum_level": 3,
+          "cryptographic_purpose": "key_exchange",
+          "exposure": "internal",
+          "affected_layer": "service_mesh",
+          "evidence_source": "k8s:istio-envoy-config",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "cluster": "aks-prod-eastus",
+            "namespace": "istio-system",
+            "service": "Envoy PQC Ingress",
+            "host": "mesh.internal.QuantumCyberSafe.io",
+            "port": 443
+          }
+        },
+        {
+          "asset_id": "ast-app-cosign-005",
+          "asset_name": "artifact-sbom-attestation-signer",
+          "provider": "application",
+          "asset_type": "library",
+          "algorithm": "ML-DSA-65",
+          "algorithm_family": "ML-DSA",
+          "key_size": 1952,
+          "quantum_classification": "post_quantum",
+          "classical_status": "recommended",
+          "nist_quantum_level": 3,
+          "cryptographic_purpose": "signature",
+          "exposure": "internal",
+          "affected_layer": "ci_cd",
+          "evidence_source": "repo:cosign-pqc-runner",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "repository": "platform/release-pipeline",
+            "file_path": "signing/cosign.yaml",
+            "line_number": 42,
+            "service": "CI/CD Signing"
+          }
+        },
+        {
+          "asset_id": "ast-net-tls-006",
+          "asset_name": "edge-portal.QuantumCyberSafe.io:443",
+          "provider": "network",
+          "asset_type": "protocol",
+          "algorithm": "ECDHE-RSA-AES256-GCM-SHA384",
+          "algorithm_family": "ECC",
+          "key_size": 256,
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "legacy",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "transport_security",
+          "exposure": "internet",
+          "affected_layer": "network",
+          "evidence_source": "tls:handshake-probe",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "host": "edge-portal.QuantumCyberSafe.io",
+            "ip_address": "203.0.113.42",
+            "port": 443,
+            "endpoint": "edge-portal.QuantumCyberSafe.io:443",
+            "service": "Public Edge TLS"
+          },
+          "protocol": {
+            "versions_accepted": [
+              "TLS1.2",
+              "TLS1.3"
+            ],
+            "versions_rejected": [
+              "SSLv2",
+              "SSLv3",
+              "TLS1.0",
+              "TLS1.1"
+            ],
+            "versions_not_tested": [],
+            "key_exchange": [
+              "X25519",
+              "secp256r1",
+              "TLS13"
+            ],
+            "cipher_suites": [
+              "TLS_AES_256_GCM_SHA384",
+              "TLS_CHACHA20_POLY1305_SHA256",
+              "ECDHE-RSA-AES256-GCM-SHA384",
+              "ECDHE-RSA-AES128-GCM-SHA256"
+            ]
+          }
+        },
+        {
+          "asset_id": "ast-net-cert-007",
+          "asset_name": "edge-portal.QuantumCyberSafe.io (Leaf Cert)",
+          "provider": "network",
+          "asset_type": "certificate",
+          "algorithm": "RSA-2048",
+          "algorithm_family": "RSA",
+          "key_size": 2048,
+          "signature_algorithm": "SHA256withRSA",
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "acceptable",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "authentication",
+          "exposure": "internet",
+          "affected_layer": "network",
+          "evidence_source": "tls:certificate-chain",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "validity_end": "2027-01-28T17:59:51.259Z",
+          "location": {
+            "host": "edge-portal.QuantumCyberSafe.io",
+            "ip_address": "203.0.113.42",
+            "port": 443,
+            "endpoint": "edge-portal.QuantumCyberSafe.io:443",
+            "service": "Public Edge TLS"
+          },
+          "certificate_metadata": {
+            "is_ca": false,
+            "chain_position": 0,
+            "subject": "CN=edge-portal.QuantumCyberSafe.io",
+            "issuer": "CN=Let's Encrypt R11, O=Let's Encrypt, C=US",
+            "public_key_algorithm": "RSA",
+            "public_key_size": 2048,
+            "signature_algorithm": "sha256WithRSAEncryption",
+            "not_after": "2027-01-28T17:59:51.259Z",
+            "subject_alternative_names": [
+              "edge-portal.QuantumCyberSafe.io",
+              "www.QuantumCyberSafe.io"
+            ]
+          },
+          "attributes": {
+            "chain_trusted": true
+          }
+        },
+        {
+          "asset_id": "ast-net-tls-008",
+          "asset_name": "legacy-vpn.QuantumCyberSafe.io:443",
+          "provider": "network",
+          "asset_type": "protocol",
+          "algorithm": "TLS_RSA_WITH_AES_128_CBC_SHA",
+          "algorithm_family": "RSA",
+          "key_size": 2048,
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "deprecated",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "transport_security",
+          "exposure": "internet",
+          "affected_layer": "network",
+          "evidence_source": "tls:handshake-probe",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "host": "legacy-vpn.QuantumCyberSafe.io",
+            "ip_address": "198.51.100.18",
+            "port": 443,
+            "endpoint": "legacy-vpn.QuantumCyberSafe.io:443",
+            "service": "VPN Concentrator"
+          },
+          "protocol": {
+            "versions_accepted": [
+              "TLS1.1",
+              "TLS1.2"
+            ],
+            "versions_rejected": [
+              "SSLv2",
+              "SSLv3",
+              "TLS1.0"
+            ],
+            "versions_not_tested": [
+              "TLS1.3"
+            ],
+            "key_exchange": [
+              "RSA",
+              "secp256r1"
+            ],
+            "cipher_suites": [
+              "ECDHE-RSA-AES256-GCM-SHA384",
+              "AES128-SHA"
+            ]
+          }
+        },
+        {
+          "asset_id": "ast-net-cert-009",
+          "asset_name": "legacy-vpn.QuantumCyberSafe.io (Leaf Cert)",
+          "provider": "network",
+          "asset_type": "certificate",
+          "algorithm": "RSA-2048",
+          "algorithm_family": "RSA",
+          "key_size": 2048,
+          "signature_algorithm": "SHA256withRSA",
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "weak",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "authentication",
+          "exposure": "internet",
+          "affected_layer": "network",
+          "evidence_source": "tls:certificate-chain",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "validity_end": "2026-12-05T17:59:51.259Z",
+          "location": {
+            "host": "legacy-vpn.QuantumCyberSafe.io",
+            "ip_address": "198.51.100.18",
+            "port": 443,
+            "endpoint": "legacy-vpn.QuantumCyberSafe.io:443",
+            "service": "VPN Concentrator"
+          },
+          "certificate_metadata": {
+            "is_ca": false,
+            "chain_position": 0,
+            "subject": "CN=legacy-vpn.QuantumCyberSafe.io",
+            "issuer": "CN=QuantumCyberSafe Internal CA",
+            "public_key_algorithm": "RSA",
+            "public_key_size": 2048,
+            "signature_algorithm": "sha256WithRSAEncryption",
+            "not_after": "2026-12-05T17:59:51.259Z",
+            "subject_alternative_names": [
+              "legacy-vpn.QuantumCyberSafe.io"
+            ]
+          },
+          "attributes": {
+            "chain_trusted": false,
+            "trust_error": "Self-signed or untrusted root CA"
+          }
+        },
+        {
+          "asset_id": "ast-azure-kv-010",
+          "asset_name": "kv-prod-hsm-keywrap",
+          "provider": "azure",
+          "asset_type": "key_management_service",
+          "algorithm": "RSA-4096",
+          "algorithm_family": "RSA",
+          "key_size": 4096,
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "acceptable",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "key_wrapping",
+          "exposure": "internal",
+          "affected_layer": "cloud_kms",
+          "evidence_source": "azure:keyvault:keys",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "subscription": "sub-prod-eastus",
+            "region": "eastus",
+            "service": "Azure Key Vault",
+            "resource_name": "kv-prod-hsm-01"
+          }
+        },
+        {
+          "asset_id": "ast-gcp-kms-011",
+          "asset_name": "firmware-ota-root-signer",
+          "provider": "gcp",
+          "asset_type": "key",
+          "algorithm": "SLH-DSA-SHA2-128f",
+          "algorithm_family": "SLH-DSA",
+          "key_size": 256,
+          "quantum_classification": "post_quantum",
+          "classical_status": "recommended",
+          "nist_quantum_level": 1,
+          "cryptographic_purpose": "signature",
+          "exposure": "internal",
+          "affected_layer": "cloud_kms",
+          "evidence_source": "gcp:kms:crypto-keys",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "project": "QuantumCyberSafe-prod-sec",
+            "region": "global",
+            "service": "Google Cloud KMS",
+            "resource_name": "ota-firmware-root"
+          }
+        },
+        {
+          "asset_id": "ast-sf-db-012",
+          "asset_name": "snowflake-warehouse-rsa-auth",
+          "provider": "snowflake",
+          "asset_type": "key",
+          "algorithm": "RSA-2048",
+          "algorithm_family": "RSA",
+          "key_size": 2048,
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "acceptable",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "authentication",
+          "exposure": "internal",
+          "affected_layer": "data_warehouse",
+          "evidence_source": "snowflake:account_usage:users",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "account": "QuantumCyberSafe_demo",
+            "region": "us-east-1",
+            "service": "Snowflake Warehouse",
+            "database": "ANALYTICS_PROD"
+          }
+        },
+        {
+          "asset_id": "ast-db-pg-013",
+          "asset_name": "postgres-core-ledger-tde",
+          "provider": "database",
+          "asset_type": "encryption_configuration",
+          "algorithm": "AES-256-CBC",
+          "algorithm_family": "AES",
+          "key_size": 256,
+          "quantum_classification": "classical",
+          "classical_status": "acceptable",
+          "nist_quantum_level": 5,
+          "cryptographic_purpose": "data_at_rest_encryption",
+          "exposure": "internal",
+          "affected_layer": "database",
+          "evidence_source": "postgres:pg_settings",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "host": "pg-ledger-01.internal",
+            "port": 5432,
+            "database": "core_ledger",
+            "service": "PostgreSQL"
+          }
+        },
+        {
+          "asset_id": "ast-host-ssh-014",
+          "asset_name": "bastion-01.internal:22",
+          "provider": "host",
+          "asset_type": "key",
+          "algorithm": "ECDSA-384",
+          "algorithm_family": "ECC",
+          "key_size": 384,
+          "curve": "secp384r1",
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "acceptable",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "authentication",
+          "exposure": "internal",
+          "affected_layer": "host",
+          "evidence_source": "ssh:host-key-audit",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "host": "bastion-01.internal",
+            "port": 22,
+            "service": "OpenSSH Host Key"
+          }
+        },
+        {
+          "asset_id": "ast-aws-sha-015",
+          "asset_name": "telemetry-digest-pipeline",
+          "provider": "aws",
+          "asset_type": "algorithm",
+          "algorithm": "SHA-384",
+          "algorithm_family": "SHA-2",
+          "key_size": 384,
+          "quantum_classification": "classical",
+          "classical_status": "recommended",
+          "nist_quantum_level": 3,
+          "cryptographic_purpose": "integrity",
+          "exposure": "internal",
+          "affected_layer": "observability",
+          "evidence_source": "aws:cloudtrail:digest",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "account": "prod-core-1042",
+            "region": "us-east-1",
+            "service": "CloudTrail / Telemetry"
+          }
+        },
+        {
+          "asset_id": "ast-k8s-chacha-016",
+          "asset_name": "object-storage-sse-cipher",
+          "provider": "kubernetes",
+          "asset_type": "algorithm",
+          "algorithm": "ChaCha20-Poly1305",
+          "algorithm_family": "ChaCha20",
+          "key_size": 256,
+          "quantum_classification": "classical",
+          "classical_status": "recommended",
+          "nist_quantum_level": 5,
+          "cryptographic_purpose": "encryption",
+          "exposure": "internal",
+          "affected_layer": "storage",
+          "evidence_source": "k8s:csi-storage-secret",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "cluster": "aks-prod-eastus",
+            "namespace": "storage-system",
+            "service": "S3 Proxy / CSI"
+          }
+        },
+        {
+          "asset_id": "ast-gcp-mlkem-017",
+          "asset_name": "partner-api-hybrid-kem",
+          "provider": "gcp",
+          "asset_type": "key",
+          "algorithm": "ML-KEM-768",
+          "algorithm_family": "ML-KEM",
+          "key_size": 768,
+          "quantum_classification": "post_quantum",
+          "classical_status": "recommended",
+          "nist_quantum_level": 3,
+          "cryptographic_purpose": "key_exchange",
+          "exposure": "internet",
+          "affected_layer": "edge",
+          "evidence_source": "gcp:load-balancer:tls-policy",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "project": "QuantumCyberSafe-prod-edge",
+            "region": "us-central1",
+            "service": "Cloud Armor / Edge LB"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "finding_id": "fnd-001",
+          "finding_name": "Deprecated TLS 1.1 & Static RSA Cipher Suite Accepted",
+          "severity": "critical",
+          "provider": "network",
+          "affected_layer": "network",
+          "cwe": "CWE-326",
+          "description": "The internet-facing VPN concentrator accepts TLS 1.1 and static RSA key exchange without forward secrecy, exposing sessions to immediate downgrade and Harvest-Now-Decrypt-Later attacks.",
+          "recommendation": "Disable TLS 1.1 and static RSA cipher suites; enforce TLS 1.3 with hybrid X25519MLKEM768 key exchange.",
+          "location": {
+            "host": "legacy-vpn.QuantumCyberSafe.io",
+            "ip_address": "198.51.100.18",
+            "port": 443,
+            "endpoint": "legacy-vpn.QuantumCyberSafe.io:443",
+            "service": "VPN Concentrator"
+          },
+          "affected_asset": {
+            "asset_id": "ast-net-tls-008",
+            "asset_name": "legacy-vpn.QuantumCyberSafe.io:443"
+          }
+        },
+        {
+          "finding_id": "fnd-002",
+          "finding_name": "Expired & Untrusted Server Certificate on Public Endpoint",
+          "severity": "critical",
+          "provider": "network",
+          "affected_layer": "network",
+          "cwe": "CWE-295",
+          "description": "The leaf certificate on legacy-vpn.QuantumCyberSafe.io expired and is signed by an untrusted internal CA.",
+          "recommendation": "Replace with an automated ACME-issued certificate and plan migration to ML-DSA-65 signed chains.",
+          "location": {
+            "host": "legacy-vpn.QuantumCyberSafe.io",
+            "ip_address": "198.51.100.18",
+            "port": 443,
+            "endpoint": "legacy-vpn.QuantumCyberSafe.io:443",
+            "service": "VPN Concentrator"
+          },
+          "affected_asset": {
+            "asset_id": "ast-net-cert-009",
+            "asset_name": "legacy-vpn.QuantumCyberSafe.io (Leaf Cert)"
+          }
+        },
+        {
+          "finding_id": "fnd-003",
+          "finding_name": "Quantum-Vulnerable RSA-2048 Certificate on Internet Gateway",
+          "severity": "high",
+          "provider": "aws",
+          "affected_layer": "edge",
+          "cwe": "CWE-327",
+          "description": "RSA-2048 public key authentication is vulnerable to Shor's algorithm on cryptographically relevant quantum computers.",
+          "recommendation": "Enable hybrid TLS 1.3 (X25519MLKEM768) on edge ingress and prepare ML-DSA-65 certificate cutover.",
+          "location": {
+            "account": "prod-core-1042",
+            "region": "us-east-1",
+            "service": "API Gateway / ACM",
+            "host": "api-gateway-prod.QuantumCyberSafe.io",
+            "port": 443,
+            "resource_name": "arn:aws:acm:us-east-1:1042:certificate/89f2a1"
+          },
+          "affected_asset": {
+            "asset_id": "ast-aws-acm-001",
+            "asset_name": "api-gateway-prod.QuantumCyberSafe.io"
+          }
+        },
+        {
+          "finding_id": "fnd-004",
+          "finding_name": "Classical-Only TLS Key Exchange on Public Portal",
+          "severity": "high",
+          "provider": "network",
+          "affected_layer": "network",
+          "cwe": "CWE-327",
+          "description": "TLS handshake negotiation on edge-portal.QuantumCyberSafe.io only advertises classical X25519/P-256 groups without post-quantum hybrid KEM.",
+          "recommendation": "Enable X25519MLKEM768 (FIPS 203) hybrid key agreement in your edge proxy or CDN.",
+          "location": {
+            "host": "edge-portal.QuantumCyberSafe.io",
+            "ip_address": "203.0.113.42",
+            "port": 443,
+            "endpoint": "edge-portal.QuantumCyberSafe.io:443",
+            "service": "Public Edge TLS"
+          },
+          "affected_asset": {
+            "asset_id": "ast-net-tls-006",
+            "asset_name": "edge-portal.QuantumCyberSafe.io:443"
+          }
+        },
+        {
+          "finding_id": "fnd-005",
+          "finding_name": "Quantum-Vulnerable ECDSA P-256 Signing Key",
+          "severity": "high",
+          "provider": "aws",
+          "affected_layer": "cloud_kms",
+          "cwe": "CWE-327",
+          "description": "Payment JWT tokens signed with ECDSA P-256 can be forged once quantum factoring/discrete-log capabilities emerge.",
+          "recommendation": "Provision dual-signing or migrate token signing keys to ML-DSA-65 (FIPS 204).",
+          "location": {
+            "account": "fin-core-2091",
+            "region": "us-east-1",
+            "service": "AWS KMS",
+            "resource_name": "alias/payments-jwt-signer"
+          },
+          "affected_asset": {
+            "asset_id": "ast-aws-kms-002",
+            "asset_name": "kms/payments-signing-ecc-p256"
+          }
+        },
+        {
+          "finding_id": "fnd-006",
+          "finding_name": "Certificate Expiring Within 45 Days (RSA-2048)",
+          "severity": "medium",
+          "provider": "network",
+          "affected_layer": "network",
+          "cwe": "CWE-298",
+          "description": "The edge portal certificate expires within 45 days and relies on classical RSA-2048.",
+          "recommendation": "Renew before expiry and schedule transition to a post-quantum-ready CA profile.",
+          "location": {
+            "host": "edge-portal.QuantumCyberSafe.io",
+            "ip_address": "203.0.113.42",
+            "port": 443,
+            "endpoint": "edge-portal.QuantumCyberSafe.io:443",
+            "service": "Public Edge TLS"
+          },
+          "affected_asset": {
+            "asset_id": "ast-net-cert-007",
+            "asset_name": "edge-portal.QuantumCyberSafe.io (Leaf Cert)"
+          }
+        },
+        {
+          "finding_id": "fnd-007",
+          "finding_name": "RSA-4096 Key Wrapping Vulnerable to Future Quantum Decryption",
+          "severity": "medium",
+          "provider": "azure",
+          "affected_layer": "cloud_kms",
+          "cwe": "CWE-327",
+          "description": "Key wrapping with RSA-OAEP protects long-lived DEKs and is exposed to Harvest-Now-Decrypt-Later if ciphertext is archived.",
+          "recommendation": "Track Azure Key Vault HSM firmware updates for ML-KEM-1024 key encapsulation.",
+          "location": {
+            "subscription": "sub-prod-eastus",
+            "region": "eastus",
+            "service": "Azure Key Vault",
+            "resource_name": "kv-prod-hsm-01"
+          },
+          "affected_asset": {
+            "asset_id": "ast-azure-kv-010",
+            "asset_name": "kv-prod-hsm-keywrap"
+          }
+        },
+        {
+          "finding_id": "fnd-008",
+          "finding_name": "Snowflake Key-Pair Authentication Uses RSA-2048",
+          "severity": "medium",
+          "provider": "snowflake",
+          "affected_layer": "data_warehouse",
+          "cwe": "CWE-327",
+          "description": "Service user authentication relies on RSA-2048 key pairs.",
+          "recommendation": "Rotate keys regularly and adopt ML-DSA-65 service identities once supported by the warehouse connector.",
+          "location": {
+            "account": "QuantumCyberSafe_demo",
+            "region": "us-east-1",
+            "service": "Snowflake Warehouse",
+            "database": "ANALYTICS_PROD"
+          },
+          "affected_asset": {
+            "asset_id": "ast-sf-db-012",
+            "asset_name": "snowflake-warehouse-rsa-auth"
+          }
+        },
+        {
+          "finding_id": "fnd-009",
+          "finding_name": "Classical ECDSA-384 SSH Host Key",
+          "severity": "low",
+          "provider": "host",
+          "affected_layer": "host",
+          "cwe": "CWE-327",
+          "description": "Internal bastion host uses ECDSA-384 without hybrid post-quantum SSH key exchange.",
+          "recommendation": "Enable sntrup761x25519-sha512 or ML-KEM hybrid KEX in OpenSSH sshd_config.",
+          "location": {
+            "host": "bastion-01.internal",
+            "port": 22,
+            "service": "OpenSSH Host Key"
+          },
+          "affected_asset": {
+            "asset_id": "ast-host-ssh-014",
+            "asset_name": "bastion-01.internal:22"
+          }
+        },
+        {
+          "finding_id": "fnd-010",
+          "finding_name": "Post-Quantum Hybrid Key Exchange Active (X25519MLKEM768)",
+          "severity": "informational",
+          "provider": "kubernetes",
+          "affected_layer": "service_mesh",
+          "cwe": "CWE-327",
+          "description": "Envoy service mesh ingress is actively negotiating FIPS 203 hybrid key exchange.",
+          "recommendation": "No action required; keep monitoring NIST FIPS 203 compliance.",
+          "location": {
+            "cluster": "aks-prod-eastus",
+            "namespace": "istio-system",
+            "service": "Envoy PQC Ingress",
+            "host": "mesh.internal.QuantumCyberSafe.io",
+            "port": 443
+          },
+          "affected_asset": {
+            "asset_id": "ast-k8s-envoy-004",
+            "asset_name": "mesh-hybrid-kem-ingress"
+          }
+        }
+      ],
+      "provider_runs": [
+        {
+          "provider": "aws",
+          "label": "aws-prod",
+          "status": "success",
+          "resources_discovered": 18,
+          "resources_inspected": 18,
+          "assets_found": 4,
+          "message": null
+        },
+        {
+          "provider": "azure",
+          "label": "azure-eastus",
+          "status": "success",
+          "resources_discovered": 9,
+          "resources_inspected": 9,
+          "assets_found": 1,
+          "message": null
+        },
+        {
+          "provider": "gcp",
+          "label": "gcp-sec",
+          "status": "success",
+          "resources_discovered": 11,
+          "resources_inspected": 11,
+          "assets_found": 2,
+          "message": null
+        },
+        {
+          "provider": "kubernetes",
+          "label": "aks-prod-eastus",
+          "status": "success",
+          "resources_discovered": 24,
+          "resources_inspected": 24,
+          "assets_found": 2,
+          "message": null
+        },
+        {
+          "provider": "network",
+          "label": "edge-tls",
+          "status": "success",
+          "resources_discovered": 2,
+          "resources_inspected": 2,
+          "assets_found": 4,
+          "message": null
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-14T15:59:51.260Z",
+          "message": "Scan completed across all configured providers."
+        }
+      ]
+    },
+    {
+      "id": "scan-2026-001",
+      "name": "TLS scan: edge-portal.QuantumCyberSafe.io, legacy-vpn.QuantumCyberSafe.io",
+      "configuration_id": null,
+      "status": "completed",
+      "phase": "completed",
+      "progress_pct": 100,
+      "providers": [
+        "network"
+      ],
+      "started_at": "2026-12-13T15:53:51.262Z",
+      "created_at": "2026-12-13T15:53:51.262Z",
+      "finished_at": "2026-12-13T15:59:51.260Z",
+      "duration_seconds": 6.2,
+      "totals": {
+        "assets": 4,
+        "findings": 4
+      },
+      "assets": [
+        {
+          "asset_id": "ast-net-tls-006",
+          "asset_name": "edge-portal.QuantumCyberSafe.io:443",
+          "provider": "network",
+          "asset_type": "protocol",
+          "algorithm": "ECDHE-RSA-AES256-GCM-SHA384",
+          "algorithm_family": "ECC",
+          "key_size": 256,
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "legacy",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "transport_security",
+          "exposure": "internet",
+          "affected_layer": "network",
+          "evidence_source": "tls:handshake-probe",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "host": "edge-portal.QuantumCyberSafe.io",
+            "ip_address": "203.0.113.42",
+            "port": 443,
+            "endpoint": "edge-portal.QuantumCyberSafe.io:443",
+            "service": "Public Edge TLS"
+          },
+          "protocol": {
+            "versions_accepted": [
+              "TLS1.2",
+              "TLS1.3"
+            ],
+            "versions_rejected": [
+              "SSLv2",
+              "SSLv3",
+              "TLS1.0",
+              "TLS1.1"
+            ],
+            "versions_not_tested": [],
+            "key_exchange": [
+              "X25519",
+              "secp256r1",
+              "TLS13"
+            ],
+            "cipher_suites": [
+              "TLS_AES_256_GCM_SHA384",
+              "TLS_CHACHA20_POLY1305_SHA256",
+              "ECDHE-RSA-AES256-GCM-SHA384",
+              "ECDHE-RSA-AES128-GCM-SHA256"
+            ]
+          }
+        },
+        {
+          "asset_id": "ast-net-cert-007",
+          "asset_name": "edge-portal.QuantumCyberSafe.io (Leaf Cert)",
+          "provider": "network",
+          "asset_type": "certificate",
+          "algorithm": "RSA-2048",
+          "algorithm_family": "RSA",
+          "key_size": 2048,
+          "signature_algorithm": "SHA256withRSA",
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "acceptable",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "authentication",
+          "exposure": "internet",
+          "affected_layer": "network",
+          "evidence_source": "tls:certificate-chain",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "validity_end": "2027-01-28T17:59:51.259Z",
+          "location": {
+            "host": "edge-portal.QuantumCyberSafe.io",
+            "ip_address": "203.0.113.42",
+            "port": 443,
+            "endpoint": "edge-portal.QuantumCyberSafe.io:443",
+            "service": "Public Edge TLS"
+          },
+          "certificate_metadata": {
+            "is_ca": false,
+            "chain_position": 0,
+            "subject": "CN=edge-portal.QuantumCyberSafe.io",
+            "issuer": "CN=Let's Encrypt R11, O=Let's Encrypt, C=US",
+            "public_key_algorithm": "RSA",
+            "public_key_size": 2048,
+            "signature_algorithm": "sha256WithRSAEncryption",
+            "not_after": "2027-01-28T17:59:51.259Z",
+            "subject_alternative_names": [
+              "edge-portal.QuantumCyberSafe.io",
+              "www.QuantumCyberSafe.io"
+            ]
+          },
+          "attributes": {
+            "chain_trusted": true
+          }
+        },
+        {
+          "asset_id": "ast-net-tls-008",
+          "asset_name": "legacy-vpn.QuantumCyberSafe.io:443",
+          "provider": "network",
+          "asset_type": "protocol",
+          "algorithm": "TLS_RSA_WITH_AES_128_CBC_SHA",
+          "algorithm_family": "RSA",
+          "key_size": 2048,
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "deprecated",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "transport_security",
+          "exposure": "internet",
+          "affected_layer": "network",
+          "evidence_source": "tls:handshake-probe",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "location": {
+            "host": "legacy-vpn.QuantumCyberSafe.io",
+            "ip_address": "198.51.100.18",
+            "port": 443,
+            "endpoint": "legacy-vpn.QuantumCyberSafe.io:443",
+            "service": "VPN Concentrator"
+          },
+          "protocol": {
+            "versions_accepted": [
+              "TLS1.1",
+              "TLS1.2"
+            ],
+            "versions_rejected": [
+              "SSLv2",
+              "SSLv3",
+              "TLS1.0"
+            ],
+            "versions_not_tested": [
+              "TLS1.3"
+            ],
+            "key_exchange": [
+              "RSA",
+              "secp256r1"
+            ],
+            "cipher_suites": [
+              "ECDHE-RSA-AES256-GCM-SHA384",
+              "AES128-SHA"
+            ]
+          }
+        },
+        {
+          "asset_id": "ast-net-cert-009",
+          "asset_name": "legacy-vpn.QuantumCyberSafe.io (Leaf Cert)",
+          "provider": "network",
+          "asset_type": "certificate",
+          "algorithm": "RSA-2048",
+          "algorithm_family": "RSA",
+          "key_size": 2048,
+          "signature_algorithm": "SHA256withRSA",
+          "quantum_classification": "quantum_vulnerable",
+          "classical_status": "weak",
+          "nist_quantum_level": 0,
+          "cryptographic_purpose": "authentication",
+          "exposure": "internet",
+          "affected_layer": "network",
+          "evidence_source": "tls:certificate-chain",
+          "collection_time": "2026-12-14T15:59:51.257Z",
+          "validity_end": "2026-12-05T17:59:51.259Z",
+          "location": {
+            "host": "legacy-vpn.QuantumCyberSafe.io",
+            "ip_address": "198.51.100.18",
+            "port": 443,
+            "endpoint": "legacy-vpn.QuantumCyberSafe.io:443",
+            "service": "VPN Concentrator"
+          },
+          "certificate_metadata": {
+            "is_ca": false,
+            "chain_position": 0,
+            "subject": "CN=legacy-vpn.QuantumCyberSafe.io",
+            "issuer": "CN=QuantumCyberSafe Internal CA",
+            "public_key_algorithm": "RSA",
+            "public_key_size": 2048,
+            "signature_algorithm": "sha256WithRSAEncryption",
+            "not_after": "2026-12-05T17:59:51.259Z",
+            "subject_alternative_names": [
+              "legacy-vpn.QuantumCyberSafe.io"
+            ]
+          },
+          "attributes": {
+            "chain_trusted": false,
+            "trust_error": "Self-signed or untrusted root CA"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "finding_id": "fnd-001",
+          "finding_name": "Deprecated TLS 1.1 & Static RSA Cipher Suite Accepted",
+          "severity": "critical",
+          "provider": "network",
+          "affected_layer": "network",
+          "cwe": "CWE-326",
+          "description": "The internet-facing VPN concentrator accepts TLS 1.1 and static RSA key exchange without forward secrecy, exposing sessions to immediate downgrade and Harvest-Now-Decrypt-Later attacks.",
+          "recommendation": "Disable TLS 1.1 and static RSA cipher suites; enforce TLS 1.3 with hybrid X25519MLKEM768 key exchange.",
+          "location": {
+            "host": "legacy-vpn.QuantumCyberSafe.io",
+            "ip_address": "198.51.100.18",
+            "port": 443,
+            "endpoint": "legacy-vpn.QuantumCyberSafe.io:443",
+            "service": "VPN Concentrator"
+          },
+          "affected_asset": {
+            "asset_id": "ast-net-tls-008",
+            "asset_name": "legacy-vpn.QuantumCyberSafe.io:443"
+          }
+        },
+        {
+          "finding_id": "fnd-002",
+          "finding_name": "Expired & Untrusted Server Certificate on Public Endpoint",
+          "severity": "critical",
+          "provider": "network",
+          "affected_layer": "network",
+          "cwe": "CWE-295",
+          "description": "The leaf certificate on legacy-vpn.QuantumCyberSafe.io expired and is signed by an untrusted internal CA.",
+          "recommendation": "Replace with an automated ACME-issued certificate and plan migration to ML-DSA-65 signed chains.",
+          "location": {
+            "host": "legacy-vpn.QuantumCyberSafe.io",
+            "ip_address": "198.51.100.18",
+            "port": 443,
+            "endpoint": "legacy-vpn.QuantumCyberSafe.io:443",
+            "service": "VPN Concentrator"
+          },
+          "affected_asset": {
+            "asset_id": "ast-net-cert-009",
+            "asset_name": "legacy-vpn.QuantumCyberSafe.io (Leaf Cert)"
+          }
+        },
+        {
+          "finding_id": "fnd-004",
+          "finding_name": "Classical-Only TLS Key Exchange on Public Portal",
+          "severity": "high",
+          "provider": "network",
+          "affected_layer": "network",
+          "cwe": "CWE-327",
+          "description": "TLS handshake negotiation on edge-portal.QuantumCyberSafe.io only advertises classical X25519/P-256 groups without post-quantum hybrid KEM.",
+          "recommendation": "Enable X25519MLKEM768 (FIPS 203) hybrid key agreement in your edge proxy or CDN.",
+          "location": {
+            "host": "edge-portal.QuantumCyberSafe.io",
+            "ip_address": "203.0.113.42",
+            "port": 443,
+            "endpoint": "edge-portal.QuantumCyberSafe.io:443",
+            "service": "Public Edge TLS"
+          },
+          "affected_asset": {
+            "asset_id": "ast-net-tls-006",
+            "asset_name": "edge-portal.QuantumCyberSafe.io:443"
+          }
+        },
+        {
+          "finding_id": "fnd-006",
+          "finding_name": "Certificate Expiring Within 45 Days (RSA-2048)",
+          "severity": "medium",
+          "provider": "network",
+          "affected_layer": "network",
+          "cwe": "CWE-298",
+          "description": "The edge portal certificate expires within 45 days and relies on classical RSA-2048.",
+          "recommendation": "Renew before expiry and schedule transition to a post-quantum-ready CA profile.",
+          "location": {
+            "host": "edge-portal.QuantumCyberSafe.io",
+            "ip_address": "203.0.113.42",
+            "port": 443,
+            "endpoint": "edge-portal.QuantumCyberSafe.io:443",
+            "service": "Public Edge TLS"
+          },
+          "affected_asset": {
+            "asset_id": "ast-net-cert-007",
+            "asset_name": "edge-portal.QuantumCyberSafe.io (Leaf Cert)"
+          }
+        }
+      ],
+      "provider_runs": [
+        {
+          "provider": "network",
+          "label": "tls-scanner",
+          "status": "success",
+          "resources_discovered": 2,
+          "resources_inspected": 2,
+          "resources_unsupported": 0,
+          "resources_inaccessible": 0,
+          "assets_found": 4,
+          "message": null,
+          "limitations": [
+            "Hybrid PQ groups (e.g. X25519MLKEM768) cannot be actively negotiated by the browser-hosted demo probe."
+          ]
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-12-13T15:59:51.260Z",
+          "message": "TLS handshake probe completed."
+        }
+      ]
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "log-1797271565001-910",
+      "at": "2026-12-14T18:06:05.002Z",
+      "action": "auth.logout",
+      "user_email": "demo1@gmail.com",
+      "target_type": "session",
+      "target_id": "QCS-AUTH-MXNL3187",
+      "details": {}
+    },
+    {
+      "id": "log-1797271562744-647",
+      "at": "2026-12-14T18:06:02.744Z",
+      "action": "auth.login",
+      "user_email": "demo1@gmail.com",
+      "target_type": "session",
+      "target_id": "QCS-AUTH-MXNL3187",
+      "details": {
+        "method": "QuantumCyberSafe Credentials"
+      }
+    },
+    {
+      "id": "log-1797271444242-446",
+      "at": "2026-12-14T18:04:04.242Z",
+      "action": "auth.logout",
+      "user_email": "analyst@quantumcybersafe.com",
+      "target_type": "session",
+      "target_id": "QCS-AUTH-MXNL0GUJ",
+      "details": {}
+    },
+    {
+      "id": "log-1797271443020-243",
+      "at": "2026-12-14T18:04:03.020Z",
+      "action": "auth.login",
+      "user_email": "analyst@quantumcybersafe.com",
+      "target_type": "session",
+      "target_id": "QCS-AUTH-MXNL0GUJ",
+      "details": {
+        "method": "QuantumCyberSafe Credentials"
+      }
+    },
+    {
+      "id": "log-1797271430497-415",
+      "at": "2026-12-14T18:03:50.497Z",
+      "action": "auth.logout",
+      "user_email": "vinodhinivino967@gmail.com",
+      "target_type": "session",
+      "target_id": "QCS-AUTH-MXNL00RO",
+      "details": {}
+    },
+    {
+      "id": "log-1797271422181-285",
+      "at": "2026-12-14T18:03:42.181Z",
+      "action": "auth.login",
+      "user_email": "vinodhinivino967@gmail.com",
+      "target_type": "session",
+      "target_id": "QCS-AUTH-MXNL00RO",
+      "details": {
+        "method": "QuantumCyberSafe Credentials"
+      }
+    },
+    {
+      "id": "log-1797271417744-262",
+      "at": "2026-12-14T18:03:37.744Z",
+      "action": "inquiry.contact",
+      "user_email": "alex.quantum@enterprise.io",
+      "target_type": "contact",
+      "target_id": "cnt-1797271417744",
+      "details": {
+        "inquiryType": "Quantum Cyber Safe — Platform Demo"
+      }
+    },
+    {
+      "id": "log-1797271312797-666",
+      "at": "2026-12-14T18:01:52.797Z",
+      "action": "auth.login",
+      "user_email": "analyst@quantumcybersafe.com",
+      "target_type": "session",
+      "target_id": "QCS-AUTH-MXNKXOBT",
+      "details": {
+        "method": "QuantumCyberSafe Credentials"
+      }
+    },
+    {
+      "id": "log-005",
+      "at": "2026-12-14T15:59:51.260Z",
+      "action": "scan.create",
+      "user_email": "workspace@QuantumCyberSafe.io",
+      "target_type": "scan",
+      "target_id": "scan-2026-002",
+      "details": {
+        "providers": [
+          "aws",
+          "azure",
+          "gcp",
+          "kubernetes",
+          "network"
+        ],
+        "status": "completed"
+      }
+    },
+    {
+      "id": "log-004",
+      "at": "2026-12-14T14:59:51.262Z",
+      "action": "credentials.validate",
+      "user_email": "workspace@QuantumCyberSafe.io",
+      "target_type": "configuration",
+      "target_id": "cfg-managed-001",
+      "details": {
+        "provider": "aws",
+        "status": "valid"
+      }
+    },
+    {
+      "id": "log-003",
+      "at": "2026-12-14T13:59:51.262Z",
+      "action": "configuration.update",
+      "user_email": "workspace@QuantumCyberSafe.io",
+      "target_type": "configuration",
+      "target_id": "cfg-managed-001",
+      "details": {
+        "providers": [
+          "aws",
+          "azure",
+          "gcp",
+          "kubernetes",
+          "network"
+        ]
+      }
+    },
+    {
+      "id": "log-002",
+      "at": "2026-12-13T15:59:51.260Z",
+      "action": "scan.create",
+      "user_email": "workspace@QuantumCyberSafe.io",
+      "target_type": "scan",
+      "target_id": "scan-2026-001",
+      "details": {
+        "providers": [
+          "network"
+        ],
+        "status": "completed"
+      }
+    },
+    {
+      "id": "log-001",
+      "at": "2026-12-12T17:59:51.262Z",
+      "action": "recommendations.generate",
+      "user_email": "system",
+      "target_type": "scan",
+      "target_id": "scan-2026-001",
+      "details": {
+        "plan": "NIST FIPS 203/204/205"
+      }
+    }
+  ],
+  "sessions": {
+    "eyJlbWFpbCI6ImFuYWx5c3RAcXVhbnR1bWN5YmVyc2FmZS5jb20iLCJ0b2tlblJlZiI6IlFDUy1BVVRILU1YTktYT0JUIiwiaXNzdWVkQXQiOiIyMDI2LTEyLTE0VDE4OjAxOjUyLjc0NVoifQ.Ks_L6A8QdlNxG3Z8R8ufdR_MsMMSgDXpC6TXqQiGzns": {
+      "email": "analyst@quantumcybersafe.com",
+      "method": "QuantumCyberSafe Credentials",
+      "rememberDevice": true,
+      "role": "Security Analyst",
+      "workspace": "QuantumCyberSafe SOC",
+      "tokenRef": "QCS-AUTH-MXNKXOBT",
+      "signedInAt": "11:31 pm"
+    }
+  },
+  "contacts": [
+    {
+      "id": "cnt-1797271417744",
+      "referenceId": "QCS-CNT-MXNKZXCG",
+      "fullName": "Alex Quantum",
+      "workEmail": "alex.quantum@enterprise.io",
+      "inquiryType": "Quantum Cyber Safe — Platform Demo",
+      "message": "Requesting PQC CBOM assessment and FIPS 203/204 migration demo.",
+      "createdAt": "2026-12-14T18:03:37.744Z"
+    }
+  ],
+  "demoRequests": [],
+  "feedback": [
+    {
+      "id": "fb-001",
+      "name": "Dr. Arthur Vance",
+      "role": "Chief Information Officer",
+      "organisation": "HealthIT Solutions Ltd",
+      "category": "PQC Migration",
+      "rating": 5,
+      "date": "Dec 11, 2026",
+      "verified": true,
+      "helpful": 18,
+      "comment": "QuantumCyberSafe mapped 1,200+ cryptographic assets across our clinical cloud workloads in a single afternoon. The FIPS 203/204 migration roadmap gave our board immediate clarity on timelines."
+    },
+    {
+      "id": "fb-002",
+      "name": "Elena Rostova",
+      "role": "VP of Cryptography & Infrastructure",
+      "organisation": "Meridian Capital Group",
+      "category": "CBOM Discovery",
+      "rating": 5,
+      "date": "Dec 9, 2026",
+      "verified": true,
+      "helpful": 14,
+      "comment": "CycloneDX 1.6 CBOM exports saved our audit team weeks of manual spreadsheet reconciliation. Discovering RSA-2048 keys inside legacy microservices was seamless."
+    },
+    {
+      "id": "fb-003",
+      "name": "Marcus Thorne",
+      "role": "Principal Security Architect",
+      "organisation": "GovNet Digital Assurance",
+      "category": "Compliance & Reports",
+      "rating": 5,
+      "date": "Dec 6, 2026",
+      "verified": true,
+      "helpful": 11,
+      "comment": "The NIST IR 8547 and CNSA 2.0 compliance alignment tracking is concise and actionable. We now review the posture metrics in every weekly security governance sync."
+    }
+  ]
+}

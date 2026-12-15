@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   CheckCircle2,
   MessageSquareQuote,
@@ -10,6 +10,7 @@ import {
   ThumbsUp,
   X,
 } from 'lucide-react'
+import { FEEDBACK_LISTING_SUPPORTED, feedbackApi } from '../api/feedback.api'
 import { CountUpNumber, RevealSection, SpotlightCard, StaggerContainer, StaggerItem } from '../components/animations'
 
 const STORAGE_KEY = 'QuantumCyberSafe.customerFeedback.v1'
@@ -135,6 +136,8 @@ export default function CustomerFeedback() {
   const [search, setSearch] = useState('')
   const [likedIds, setLikedIds] = useState([])
   const [submittedNotice, setSubmittedNotice] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   const [form, setForm] = useState({
     name: '',
@@ -144,6 +147,24 @@ export default function CustomerFeedback() {
     rating: 5,
     comment: '',
   })
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await feedbackApi.list()
+        if (!cancelled && Array.isArray(res?.items) && res.items.length > 0) {
+          setEntries(res.items)
+          saveFeedback(res.items)
+        }
+      } catch {
+        /* keep local fallback */
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const stats = useMemo(() => {
     const total = entries.length
@@ -165,31 +186,41 @@ export default function CustomerFeedback() {
     })
   }, [entries, categoryFilter, search])
 
-  function handleHelpful(id) {
-    if (likedIds.includes(id)) return
-    const next = entries.map((e) => (e.id === id ? { ...e, helpful: (e.helpful || 0) + 1 } : e))
-    setEntries(next)
-    saveFeedback(next)
-    setLikedIds((prev) => [...prev, id])
+  async function handleHelpful(id) {
+    if (likedIds.includes(id) || !FEEDBACK_LISTING_SUPPORTED) return
+    try {
+      // POST /feedback/{id}/helpful — the count shown is the one the backend returns.
+      const res = await feedbackApi.markHelpful(id)
+      const next = entries.map((e) => (e.id === id ? { ...e, helpful: res.helpful } : e))
+      setEntries(next)
+      saveFeedback(next)
+      setLikedIds((prev) => [...prev, id])
+    } catch (err) {
+      setSubmitError(err?.message || 'Your vote could not be recorded.')
+    }
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
-    const newEntry = {
-      id: `fb-${Date.now()}`,
-      name: form.name.trim(),
-      role: form.role.trim() || 'Security Team Member',
-      organisation: form.organisation.trim() || 'Enterprise Customer',
-      category: form.category,
-      rating: Number(form.rating),
-      date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
-      verified: false,
-      helpful: 0,
-      comment: form.comment.trim(),
+    if (submitting) return
+    setSubmitting(true)
+    setSubmitError('')
+    let created
+    try {
+      // POST /feedback — nothing is shown as submitted unless the backend accepted it.
+      created = await feedbackApi.submit(form)
+    } catch (err) {
+      setSubmitError(err?.message || 'Your feedback could not be submitted. Please try again.')
+      return
+    } finally {
+      setSubmitting(false)
     }
-    const next = [newEntry, ...entries]
-    setEntries(next)
-    saveFeedback(next)
+    const published = created.status === 'published'
+    if (published) {
+      const next = [created, ...entries]
+      setEntries(next)
+      saveFeedback(next)
+    }
     setForm({
       name: '',
       role: '',
@@ -198,7 +229,11 @@ export default function CustomerFeedback() {
       rating: 5,
       comment: '',
     })
-    setSubmittedNotice(`Thank you, ${newEntry.name}! Your feedback has been published below.`)
+    setSubmittedNotice(
+      published
+        ? `Thank you, ${created.name}! Your feedback has been published below.`
+        : `Thank you, ${created.name}! Your feedback was received and will appear once it has been reviewed.`
+    )
     window.setTimeout(() => setSubmittedNotice(''), 5000)
   }
 
@@ -382,7 +417,8 @@ export default function CustomerFeedback() {
                       <button
                         type="button"
                         onClick={() => handleHelpful(item.id)}
-                        disabled={isLiked}
+                        disabled={isLiked || !FEEDBACK_LISTING_SUPPORTED}
+                        title={FEEDBACK_LISTING_SUPPORTED ? undefined : 'Voting is not available yet'}
                         className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
                           isLiked
                             ? 'border-blue-300 bg-blue-50 text-blue-700'
@@ -415,6 +451,12 @@ export default function CustomerFeedback() {
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                 <span>{submittedNotice}</span>
               </div>
+            )}
+
+            {submitError && (
+              <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+                {submitError}
+              </p>
             )}
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
@@ -521,10 +563,11 @@ export default function CustomerFeedback() {
 
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_18px_-4px_rgba(37,99,235,0.45)] transition hover:from-blue-700 hover:to-sky-600"
+                disabled={submitting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_6px_18px_-4px_rgba(37,99,235,0.45)] transition hover:from-blue-700 hover:to-sky-600 disabled:opacity-75"
               >
                 <Send className="h-3.5 w-3.5" />
-                <span>Submit Feedback</span>
+                <span>{submitting ? 'Submitting...' : 'Submit Feedback'}</span>
               </button>
             </form>
           </div>

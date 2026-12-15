@@ -11,123 +11,13 @@ import {
   RotateCcw,
   Table2,
 } from 'lucide-react'
+import { dashboardApi } from '../../api/dashboard.api'
+import { useApi } from '../../api/useApi'
 import { LivePulseDot, SlidingTabPill, TactileButton } from '../animations'
+import { apiStateView } from '../apiState'
 
-const CVE_NODES = [
-  { id: 'cve-1', label: 'CVE-2021-36222', severity: 'Critical', pkg: 'krb5-libs', asset: 'Amazon ECR Image' },
-  { id: 'cve-2', label: 'CVE-2021-3711', severity: 'Critical', pkg: 'openssl', asset: 'Amazon ECR Image' },
-  { id: 'cve-3', label: 'CVE-2020-49303', severity: 'High', pkg: 'libcrypto', asset: 'AWS ECR Image' },
-  { id: 'cve-4', label: 'CVE-2024-30900', severity: 'Critical', pkg: 'xz-utils', asset: 'Kubernetes Pod' },
-  { id: 'cve-5', label: 'CVE-2023-44487', severity: 'High', pkg: 'nghttp2', asset: 'API Gateway' },
-  { id: 'cve-6', label: 'CVE-2022-3602', severity: 'High', pkg: 'openssl-3', asset: 'Domain Controller' },
-  { id: 'cve-7', label: 'CVE-2023-38545', severity: 'Critical', pkg: 'libcurl', asset: 'Kubernetes Pod' },
-  { id: 'cve-8', label: 'CVE-2021-44228', severity: 'Critical', pkg: 'log4j-core', asset: 'API Gateway' },
-  { id: 'cve-9', label: 'CVE-2024-21626', severity: 'High', pkg: 'runc', asset: 'Amazon ECR Image' },
-]
-
-const INITIAL_NODES = [
-  {
-    id: 'k8s-pod',
-    label: 'Kubernetes Pod',
-    category: 'Compute',
-    severity: 'High',
-    x: 88,
-    y: 44,
-    tone: 'indigo',
-    detail: 'eks-prod-cluster / auth-pod-7f9b',
-  },
-  {
-    id: 'iam-role',
-    label: 'IAM Identity',
-    category: 'Identity',
-    severity: 'Medium',
-    x: 192,
-    y: 42,
-    tone: 'violet',
-    detail: 'Role: EKSWorkerNodeRole',
-  },
-  {
-    id: 'ecr-central',
-    label: 'Amazon ECR Image',
-    category: 'Container',
-    severity: 'Critical',
-    x: 292,
-    y: 48,
-    tone: 'purple',
-    detail: 'prod-auth-api:v4.12 (sha256:9f2a...)',
-  },
-  {
-    id: 'api-gw',
-    label: 'API Gateway',
-    category: 'Network',
-    severity: 'High',
-    x: 392,
-    y: 54,
-    tone: 'teal',
-    detail: 'api-gateway.prod.internal:443',
-  },
-  {
-    id: 'aws-ecr',
-    label: 'AWS ECR Image',
-    category: 'Registry',
-    severity: 'Critical',
-    x: 56,
-    y: 126,
-    tone: 'rose',
-    detail: '849201948210.dkr.ecr.us-east-1',
-  },
-  {
-    id: 'domain-ctrl',
-    label: 'Domain Controller',
-    category: 'Identity',
-    severity: 'High',
-    x: 112,
-    y: 196,
-    tone: 'blue',
-    detail: 'dc01.corp.internal (Kerberos / TLS)',
-  },
-  {
-    id: 'kms-key',
-    label: 'KMS Key Ring',
-    category: 'Crypto',
-    severity: 'Medium',
-    x: 78,
-    y: 256,
-    tone: 'orange',
-    detail: 'alias/QuantumCyberSafe-prod-rsa2048',
-  },
-  {
-    id: 'data-findings-top',
-    label: 'Data Findings',
-    category: 'Data',
-    severity: 'Low',
-    x: 416,
-    y: 138,
-    tone: 'emerald',
-    detail: 'Secrets & TLS Keystore Exposure Check',
-  },
-  {
-    id: 'data-findings-bottom',
-    label: 'Data Findings',
-    category: 'Data',
-    severity: 'Low',
-    x: 396,
-    y: 248,
-    tone: 'emerald',
-    detail: 'S3 Audit Bucket Encryption Verified',
-  },
-]
-
-const NODE_EDGES = [
-  { from: 'k8s-pod', to: 'iam-role', color: '#94A3B8' },
-  { from: 'iam-role', to: 'ecr-central', color: '#94A3B8' },
-  { from: 'ecr-central', to: 'api-gw', color: '#94A3B8' },
-  { from: 'k8s-pod', to: 'aws-ecr', color: '#94A3B8' },
-  { from: 'aws-ecr', to: 'domain-ctrl', color: '#60A5FA' },
-  { from: 'domain-ctrl', to: 'kms-key', color: '#F59E0B' },
-  { from: 'api-gw', to: 'data-findings-top', color: '#34D399' },
-  { from: 'data-findings-top', to: 'data-findings-bottom', color: '#10B981' },
-]
+/** The canvas shows at most this many CVEs in its 3x3 grid; the table view lists all of them. */
+const CVE_GRID_SIZE = 9
 
 const CLUSTER_LINKS = [
   { nodeId: 'ecr-central', anchor: [282, 96], collapsedAnchor: [282, 134], color: '#BE123C' },
@@ -187,6 +77,8 @@ function downloadBlob(filename, content, mimeType) {
 
 function SecurityGraphCanvas({
   nodes,
+  edges,
+  vulnerabilities,
   onMoveNode,
   collapsed,
   onToggleCollapse,
@@ -264,7 +156,7 @@ function SecurityGraphCanvas({
 
         {/* Elastic Force-Directed Node-to-Node Lines */}
         <g fill="none">
-          {NODE_EDGES.map((edge, idx) => {
+          {edges.map((edge, idx) => {
             const fromNode = nodeMap[edge.from]
             const toNode = nodeMap[edge.to]
             if (!fromNode || !toNode) return null
@@ -346,7 +238,7 @@ function SecurityGraphCanvas({
             </g>
 
             {/* 3x3 Grid of Red CVE Vulnerability Threat Nodes */}
-            {CVE_NODES.map((cve, idx) => {
+            {vulnerabilities.slice(0, CVE_GRID_SIZE).map((cve, idx) => {
               const col = idx % 3
               const row = Math.floor(idx / 3)
               const cx = 216 + col * 66
@@ -456,7 +348,7 @@ function SecurityGraphCanvas({
               fontWeight="700"
               fill="#FECDD3"
             >
-              9 CVEs Collapsed
+              {vulnerabilities.length} CVEs Collapsed
             </text>
             <text
               x="282"
@@ -595,25 +487,32 @@ function SecurityGraphCanvas({
 }
 
 export default function SecurityGraphWidget() {
-  const [nodes, setNodes] = useState(INITIAL_NODES)
+  // GET /dashboard/security-graph (preview); "Run a full search" loads scope=full.
+  const previewState = useApi(() => dashboardApi.getSecurityGraph({ scope: 'preview' }), [])
+  const [fullResult, setFullResult] = useState(null)
+  const [nodePositions, setNodePositions] = useState({}) // id -> { x, y } after dragging
   const [viewMode, setViewMode] = useState('graph')
   const [collapsed, setCollapsed] = useState(false)
   const [editingQuery, setEditingQuery] = useState(false)
   const [filterTerm, setFilterTerm] = useState('')
   const [saveMenuOpen, setSaveMenuOpen] = useState(false)
-  const [statusNotice, setStatusNotice] = useState('')
+  const [statusNotice, setStatusNotice] = useState(null) // { kind: 'ok' | 'error', text }
   const [selectedItem, setSelectedItem] = useState(null)
   const [searching, setSearching] = useState(false)
-  const [fullSearchRan, setFullSearchRan] = useState(false)
   const [expandedModal, setExpandedModal] = useState(false)
   const svgRef = useRef(null)
   const noticeTimerRef = useRef(null)
-  const searchTimerRef = useRef(null)
+
+  const graph = fullResult || previewState.data
+  const fullSearchRan = Boolean(fullResult)
+  const nodes = (graph?.nodes || []).map((n) => (nodePositions[n.id] ? { ...n, ...nodePositions[n.id] } : n))
+  const edges = graph?.edges || []
+  const vulnerabilities = graph?.vulnerabilities || []
+  const stateView = apiStateView(previewState, { title: 'the security graph', compact: true })
 
   useEffect(() => {
     return () => {
       if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current)
-      if (searchTimerRef.current) clearTimeout(searchTimerRef.current)
     }
   }, [])
 
@@ -630,39 +529,51 @@ export default function SecurityGraphWidget() {
   }, [expandedModal, saveMenuOpen])
 
   const handleMoveNode = (id, x, y) => {
-    setNodes((prev) =>
-      prev.map((node) => (node.id === id ? { ...node, x, y } : node))
-    )
+    setNodePositions((prev) => ({ ...prev, [id]: { x, y } }))
   }
 
-  const showNotice = (msg) => {
-    setStatusNotice(msg)
+  const showNotice = (text, kind = 'ok') => {
+    setStatusNotice({ kind, text })
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current)
-    noticeTimerRef.current = setTimeout(() => setStatusNotice(''), 2200)
+    noticeTimerRef.current = setTimeout(() => setStatusNotice(null), kind === 'ok' ? 2200 : 4500)
   }
 
   const handleNewSearch = () => {
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current)
-    setSearching(false)
-    setNodes(INITIAL_NODES)
+    setNodePositions({})
+    setFullResult(null)
     setCollapsed(false)
     setFilterTerm('')
     setSelectedItem(null)
-    setFullSearchRan(false)
     setEditingQuery(false)
     setSaveMenuOpen(false)
     showNotice('Reset view')
   }
 
-  const handleRunFullSearch = () => {
-    if (searching) return
+  const handleRunFullSearch = async () => {
+    if (searching || !graph) return
     setSearching(true)
-    if (searchTimerRef.current) clearTimeout(searchTimerRef.current)
-    searchTimerRef.current = setTimeout(() => {
+    try {
+      const res = await dashboardApi.getSecurityGraph({ scope: 'full', q: filterTerm || undefined })
+      setFullResult(res)
+      showNotice(`${res.returnedResults} results loaded`)
+    } catch (err) {
+      showNotice(`Full search failed: ${err.message}`, 'error')
+    } finally {
       setSearching(false)
-      setFullSearchRan(true)
-      showNotice('840 results loaded')
-    }, 450)
+    }
+  }
+
+  const handleSaveQuery = async () => {
+    setSaveMenuOpen(false)
+    try {
+      await dashboardApi.saveSecurityGraphQuery({
+        name: filterTerm ? `Security graph: ${filterTerm}` : 'Security graph: all assets',
+        query: filterTerm,
+      })
+      showNotice('Query saved')
+    } catch (err) {
+      showNotice(`Save failed: ${err.message}`, 'error')
+    }
   }
 
   const handleExportSvg = () => {
@@ -682,9 +593,11 @@ export default function SecurityGraphWidget() {
     setSaveMenuOpen(false)
     const payload = {
       query: filterTerm || 'ALL_SECURITY_GRAPH_ASSETS',
-      totalResults: fullSearchRan ? 840 : 50,
+      totalResults: graph?.totalResults ?? 0,
+      returnedResults: graph?.returnedResults ?? 0,
       nodes,
-      vulnerabilities: CVE_NODES,
+      edges,
+      vulnerabilities,
     }
     downloadBlob(
       'security-graph-findings.json',
@@ -695,7 +608,7 @@ export default function SecurityGraphWidget() {
   }
 
   const tableRows = [
-    ...CVE_NODES.map((cve) => ({
+    ...vulnerabilities.map((cve) => ({
       id: cve.id,
       name: cve.label,
       type: `CVE (${cve.pkg})`,
@@ -750,10 +663,7 @@ export default function SecurityGraphWidget() {
                 <div className="absolute right-0 z-30 mt-1 w-40 rounded-lg border border-slate-200 bg-white py-1 text-[11px] shadow-lg">
                   <button
                     type="button"
-                    onClick={() => {
-                      setSaveMenuOpen(false)
-                      showNotice('Query saved')
-                    }}
+                    onClick={handleSaveQuery}
                     className="block w-full px-3 py-1.5 text-left text-slate-700 hover:bg-blue-50 hover:text-blue-700"
                   >
                     Save Graph Query
@@ -879,9 +789,11 @@ export default function SecurityGraphWidget() {
 
         {/* Main Content Area */}
         <div className="flex-1">
-          {viewMode === 'graph' ? (
+          {stateView || (viewMode === 'graph' ? (
             <SecurityGraphCanvas
               nodes={nodes}
+              edges={edges}
+              vulnerabilities={vulnerabilities}
               onMoveNode={handleMoveNode}
               collapsed={collapsed}
               onToggleCollapse={() => setCollapsed((prev) => !prev)}
@@ -952,21 +864,22 @@ export default function SecurityGraphWidget() {
                 </tbody>
               </table>
             </div>
-          )}
+          ))}
         </div>
 
         {/* Card Bottom Footer */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
           <div className="flex flex-wrap items-center gap-2">
             <span>
-              {fullSearchRan
-                ? '840 out of 840 results'
-                : '50 out of 840 results'}
+              {graph
+                ? `${graph.returnedResults} out of ${graph.totalResults} results`
+                : 'No results loaded'}
             </span>
             <span className="text-slate-300">|</span>
             <TactileButton
               type="button"
               onClick={handleRunFullSearch}
+              disabled={searching || !graph || fullSearchRan}
               className="inline-flex items-center gap-1 font-semibold text-slate-700 transition hover:text-blue-700"
             >
               <Play className="h-2.5 w-2.5 fill-current" />
@@ -977,9 +890,14 @@ export default function SecurityGraphWidget() {
           </div>
 
           {statusNotice && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-              <Check className="h-2.5 w-2.5" />
-              {statusNotice}
+            <span
+              role={statusNotice.kind === 'ok' ? 'status' : 'alert'}
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                statusNotice.kind === 'ok' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+              }`}
+            >
+              {statusNotice.kind === 'ok' && <Check className="h-2.5 w-2.5" />}
+              {statusNotice.text}
             </span>
           )}
         </div>
@@ -1006,6 +924,8 @@ export default function SecurityGraphWidget() {
             </div>
             <SecurityGraphCanvas
               nodes={nodes}
+              edges={edges}
+              vulnerabilities={vulnerabilities}
               onMoveNode={handleMoveNode}
               collapsed={collapsed}
               onToggleCollapse={() => setCollapsed((prev) => !prev)}

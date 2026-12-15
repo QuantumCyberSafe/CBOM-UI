@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files with secrets (backend keys live in .env)
+.env
+.env.*.local

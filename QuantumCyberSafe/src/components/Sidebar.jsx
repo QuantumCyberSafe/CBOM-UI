@@ -32,9 +32,9 @@ export default function Sidebar({ isOpen, onClose }) {
           >
             <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#4B43E9]/55 bg-[#0B0816] shadow-[0_0_20px_-3px_rgba(75,67,233,0.6)] transition-shadow duration-300 group-hover:shadow-[0_0_26px_-2px_rgba(229,168,60,0.55)]">
               <img
-                src="/QuantumCyberSafe-logo.png"
+                src="/QUANTAM%20CYBER%20SAFE.PNG"
                 alt="QuantumCyberSafe Logo"
-                className="h-full w-full object-cover"
+                className="h-full w-full scale-[1.4] object-cover object-[50%_20%]"
               />
             </div>
             <div className="min-w-0 flex-1">

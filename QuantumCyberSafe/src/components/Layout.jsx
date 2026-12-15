@@ -26,7 +26,7 @@ const LIVE_PATHS = new Set([
   '/terms',
 ])
 
-export default function Layout() {
+export default function Layout({ children }) {
   const { pathname } = useLocation()
   const outlet = useOutlet()
   const isLive = LIVE_PATHS.has(pathname)
@@ -73,7 +73,7 @@ export default function Layout() {
                 </span>
               </div>
             )}
-            <PageTransition pageKey={pathname}>{outlet}</PageTransition>
+            <PageTransition pageKey={pathname}>{children ?? outlet}</PageTransition>
           </div>
         </main>
 

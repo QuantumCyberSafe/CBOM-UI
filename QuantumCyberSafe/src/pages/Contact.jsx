@@ -13,6 +13,7 @@ import {
   Send,
   Shield,
 } from 'lucide-react'
+import { contactApi } from '../api/contact.api'
 import { LivePulseDot, RevealSection, StaggerContainer, StaggerItem, TactileButton } from '../components/animations'
 const QUANTUMCYBERSAFE_URL = 'https://www.quantamcybersafe.com/'
 const YOUTUBE_URL = 'https://www.youtube.com/@quantamcybersafe'
@@ -60,6 +61,8 @@ const INITIAL_FORM = {
 export default function Contact() {
   const [form, setForm] = useState(INITIAL_FORM)
   const [sent, setSent] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   function handleEnquireJoint() {
     setForm((prev) => ({
@@ -69,9 +72,20 @@ export default function Contact() {
     document.getElementById('contact-form-section')?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
-    setSent(true)
+    if (submitting) return
+    setSubmitting(true)
+    setSubmitError('')
+    try {
+      // POST /contact/enquiries — only report success once the backend has accepted the enquiry.
+      await contactApi.submitEnquiry(form)
+      setSent(true)
+    } catch (err) {
+      setSubmitError(err?.message || 'Your message could not be sent. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -334,12 +348,19 @@ export default function Contact() {
                 />
               </div>
 
+              {submitError && (
+                <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+                  {submitError}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0284C7] to-blue-600 px-6 py-3.5 font-display text-sm font-bold text-white shadow-sm transition hover:from-sky-600 hover:to-blue-700"
+                disabled={submitting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0284C7] to-blue-600 px-6 py-3.5 font-display text-sm font-bold text-white shadow-sm transition hover:from-sky-600 hover:to-blue-700 disabled:opacity-75"
               >
                 <Send className="h-4 w-4" />
-                <span>Send Message</span>
+                <span>{submitting ? 'Sending...' : 'Send Message'}</span>
               </button>
             </form>
           )}

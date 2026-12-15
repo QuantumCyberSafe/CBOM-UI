@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, ChevronDown, FileCheck2, Lock } from 'lucide-react'
+import { contactApi } from '../api/contact.api'
 import Footer from '../components/Footer'
 import Header from '../components/Header'
 
@@ -30,21 +31,44 @@ const INITIAL_FORM = {
 export default function RequestDemo() {
   const [form, setForm] = useState(INITIAL_FORM)
   const [submitted, setSubmitted] = useState(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   const setField = (key) => (e) => {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
-    setSubmitted({
+    if (submitting) return
+    const payload = {
       fullName: form.fullName.trim(),
       organisation: form.organisation.trim(),
       email: form.email.trim(),
+      phone: form.phone.trim(),
+      role: form.role.trim(),
       topic: form.topic,
-      referenceId: `QCS-${Date.now().toString(36).toUpperCase()}`,
-    })
+      message: form.message.trim(),
+      consent: form.consent,
+    }
+    setSubmitting(true)
+    setSubmitError('')
+    try {
+      // POST /contact/enquiries — only confirm once the backend has accepted the request.
+      const saved = await contactApi.submitDemoRequest(payload)
+      setSubmitted({
+        fullName: payload.fullName,
+        organisation: payload.organisation,
+        email: payload.email,
+        topic: payload.topic,
+        referenceId: saved?.referenceId || null,
+      })
+    } catch (err) {
+      setSubmitError(err?.message || 'Your request could not be submitted. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -97,7 +121,9 @@ export default function RequestDemo() {
                       post-quantum security team will follow up at{' '}
                       <span className="font-mono text-[#9D96FF]">{submitted.email}</span>.
                     </p>
-                    <p className="font-mono text-xs text-slate-400">Reference: {submitted.referenceId}</p>
+                    {submitted.referenceId && (
+                      <p className="font-mono text-xs text-slate-400">Reference: {submitted.referenceId}</p>
+                    )}
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-3 pt-1">
@@ -246,12 +272,19 @@ export default function RequestDemo() {
                   </span>
                 </label>
 
+                {submitError && (
+                  <p role="alert" className="rounded-xl border border-rose-500/40 bg-rose-950/40 px-4 py-2.5 text-xs font-medium text-rose-200">
+                    {submitError}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#E5A83C] via-[#F0B851] to-[#E5A83C] px-6 py-3.5 font-display text-sm font-bold uppercase tracking-[0.12em] text-[#040205] shadow-[0_12px_28px_-6px_rgba(229,168,60,0.5)] transition hover:brightness-105 focus:outline-none focus:ring-4 focus:ring-[#E5A83C]/35"
+                  disabled={submitting}
+                  className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#E5A83C] via-[#F0B851] to-[#E5A83C] px-6 py-3.5 font-display text-sm font-bold uppercase tracking-[0.12em] text-[#040205] shadow-[0_12px_28px_-6px_rgba(229,168,60,0.5)] transition hover:brightness-105 focus:outline-none focus:ring-4 focus:ring-[#E5A83C]/35 disabled:opacity-75"
                 >
                   <FileCheck2 className="h-4 w-4 text-[#040205]" />
-                  <span className="text-[#040205]">SUBMIT SECURE REQUEST</span>
+                  <span className="text-[#040205]">{submitting ? 'SUBMITTING...' : 'SUBMIT SECURE REQUEST'}</span>
                 </button>
               </form>
             )}

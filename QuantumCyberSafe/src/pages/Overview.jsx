@@ -12,7 +12,7 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react'
-import { api } from '../api/client'
+import { api, IS_DEMO_MODE } from '../api/client'
 import {
   classification,
   formatDateTime,
@@ -41,7 +41,9 @@ import PqcMigrationProgressWidget from '../components/widgets/PqcMigrationProgre
 import QuantumRiskDonut from '../components/widgets/QuantumRiskDonut'
 import SecurityGraphWidget from '../components/widgets/SecurityGraphWidget'
 
+/** Marks widgets served by the in-browser sample backend. In live mode they show backend data or an error. */
 function SampleTag({ children }) {
+  if (!IS_DEMO_MODE) return children
   return (
     <div className="relative h-full">
       <span className="absolute right-3 top-3 z-10 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700">

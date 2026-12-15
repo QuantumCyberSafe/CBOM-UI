@@ -12,10 +12,12 @@ import {
 } from 'lucide-react'
 import { buildBacklog, loadScanData, PRIORITY_FORMULA } from '../api/analytics'
 import { formatDateTime, formatLocation, formatNumber, riskLevel, titleCase } from '../api/format'
+import { migrationApi } from '../api/migration.api'
 import { useApi } from '../api/useApi'
 import { CountUpNumber, RevealSection, StaggerContainer, StaggerItem } from '../components/animations'
 import { RiskLevelBadge } from '../components/CryptoBadges'
 import { scanStateView } from '../components/scanState'
+import MigrationPlanPanel from '../components/widgets/MigrationPlanPanel'
 
 const PRIORITY_STYLES = {
   High: 'border-rose-200 bg-rose-50 text-rose-700',
@@ -220,6 +222,8 @@ export default function PqcMigrationCenter() {
           ))}
         </div>
       </div>
+
+      {migrationApi.plansSupported && <MigrationPlanPanel scanId={overview.scan.id} />}
 
       {/* Backlog */}
       <RevealSection as="div" className="QuantumCyberSafe-card rounded-2xl p-5">

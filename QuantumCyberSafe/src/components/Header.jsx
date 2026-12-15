@@ -5,6 +5,7 @@ import {
   Bell,
   ChevronDown,
   Layers,
+  LogOut,
   Menu,
   Plug,
   Search,
@@ -14,6 +15,7 @@ import {
 import { ALL_NAV_ITEMS, NAV_SECTIONS } from '../config/navigation'
 import { api } from '../api/client'
 import { formatRelative, titleCase } from '../api/format'
+import { useAuth } from '../context/useAuth'
 import { LivePulseDot, SlidingTabPill } from './animations'
 
 const DROPDOWN_SECTIONS = NAV_SECTIONS.filter((s) => s.id !== 'main' && s.id !== 'feedback')
@@ -21,6 +23,7 @@ const DROPDOWN_SECTIONS = NAV_SECTIONS.filter((s) => s.id !== 'main' && s.id !==
 export default function Header() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { user, logout } = useAuth()
 
   const [openDropdown, setOpenDropdown] = useState(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -188,7 +191,7 @@ export default function Header() {
             `relative inline-flex items-center gap-1.5 rounded-xl ${
               compact
                 ? 'whitespace-nowrap px-2.5 py-1.5 text-[0.75rem]'
-                : 'whitespace-nowrap px-1.5 py-1.5 text-[0.65rem] 2xl:px-2 2xl:py-1.5 2xl:text-[0.75rem]'
+                : 'whitespace-nowrap px-1 py-1.5 text-[0.625rem] 2xl:px-1.25 2xl:py-1.5 2xl:text-[0.725rem]'
             } font-semibold transition-colors duration-200 ${
               isActive
                 ? 'text-white'
@@ -241,7 +244,7 @@ export default function Header() {
                 className={`relative inline-flex items-center gap-1 rounded-xl ${
                 compact
                   ? 'whitespace-nowrap px-2.5 py-1.5 text-[0.75rem]'
-                  : 'whitespace-nowrap px-1.5 py-1.5 text-[0.65rem] 2xl:px-2 2xl:py-1.5 2xl:text-[0.75rem]'
+                  : 'whitespace-nowrap px-1 py-1.5 text-[0.625rem] 2xl:px-1.25 2xl:py-1.5 2xl:text-[0.725rem]'
                 } font-semibold transition-colors duration-200 ${
                   isSectionActive || isOpen
                     ? 'text-white'
@@ -329,7 +332,7 @@ export default function Header() {
             `relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl ${
               compact
                 ? 'whitespace-nowrap px-2.5 py-1.5 text-[0.75rem]'
-                : 'whitespace-nowrap px-1.5 py-1.5 text-[0.65rem] 2xl:px-2 2xl:py-1.5 2xl:text-[0.75rem]'
+                : 'whitespace-nowrap px-1 py-1.5 text-[0.625rem] 2xl:px-1.25 2xl:py-1.5 2xl:text-[0.725rem]'
             } font-semibold transition-colors duration-200 ${
               isActive
                 ? 'text-white'
@@ -368,7 +371,7 @@ export default function Header() {
       <div className="animate-slide-beam pointer-events-none h-0.5 w-full bg-gradient-to-r from-[#4B43E9] via-[#E5A83C] to-[#4B43E9]" />
 
       {/* Main Horizontal Navbar Row */}
-      <div className="mx-auto flex h-16 max-w-[1800px] items-center justify-between gap-1.5 px-3 sm:h-18 sm:px-4 2xl:gap-2 2xl:px-6">
+      <div className="mx-auto flex h-16 max-w-[1800px] items-center justify-between gap-1 px-2.5 sm:h-18 sm:px-3 2xl:gap-1.5 2xl:px-4">
         {/* Left: Mobile Hamburger + Logo & Brand Name */}
         <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
           <button
@@ -394,18 +397,18 @@ export default function Header() {
               setOpenDropdown(null)
               setMobileMenuOpen(false)
             }}
-            className="group flex min-w-0 items-center gap-2 focus:outline-none sm:gap-2.5"
+            className="group flex min-w-0 items-center gap-1.5 focus:outline-none sm:gap-2"
           >
-            <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-blue-200 bg-[#061233] shadow-[0_4px_14px_-2px_rgba(37,99,235,0.35)] transition-transform duration-200 group-hover:scale-105 2xl:h-9 2xl:w-9">
+            <div className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-blue-200 bg-[#061233] shadow-[0_4px_14px_-2px_rgba(37,99,235,0.35)] transition-transform duration-200 group-hover:scale-105 2xl:h-9 2xl:w-9">
               <img
-                src="/QuantumCyberSafe-logo.png"
+                src="/QUANTAM%20CYBER%20SAFE.PNG"
                 alt="QuantumCyberSafe Logo"
-                className="h-full w-full object-cover"
+                className="h-full w-full scale-[1.4] object-cover object-[50%_20%]"
               />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="truncate font-display text-sm font-bold leading-none tracking-tight text-[#0B2249] sm:text-[0.8rem] 2xl:text-[0.95rem]">
+                <span className="truncate font-display text-sm font-bold leading-none tracking-tight text-[#0B2249] sm:text-[0.75rem] 2xl:text-[0.925rem]">
                   QuantumCyberSafe
                 </span>
                 <LivePulseDot tone="gold" size="h-1.5 w-1.5" className="hidden 2xl:inline-flex" />
@@ -420,15 +423,15 @@ export default function Header() {
         {/* Center: Desktop Full Horizontal Navigation */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden shrink-0 items-center gap-0.5 xl:flex"
+          className="hidden shrink-0 items-center gap-0 xl:flex 2xl:gap-0.5"
         >
           {renderNavItems(false)}
         </nav>
 
-        {/* Right: Search Bar + Notification + Connectors + Settings */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        {/* Right: Search Bar + Notification + Connectors + Settings + Login */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
           {/* Search Bar (Tablet & Desktop) */}
-          <div className="relative hidden w-36 md:block xl:w-24 2xl:w-32">
+          <div className="relative hidden w-32 md:block xl:w-18 2xl:w-24">
             <div className="group relative flex items-center">
               <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-slate-400 transition-colors group-focus-within:text-blue-600 2xl:left-3" />
               <input
@@ -503,7 +506,7 @@ export default function Header() {
                 setNotifOpen((prev) => !prev)
                 setOpenDropdown(null)
               }}
-              className="relative flex h-8 w-8 items-center justify-center rounded-xl border border-blue-200 bg-[#F8FAFF] text-[#0B2249] transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 2xl:h-9 2xl:w-9"
+              className="relative flex h-7.5 w-7.5 items-center justify-center rounded-xl border border-blue-200 bg-[#F8FAFF] text-[#0B2249] transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 2xl:h-9 2xl:w-9"
               aria-label={`Notifications (${unreadCount} critical alerts)`}
               aria-expanded={notifOpen}
             >
@@ -584,7 +587,7 @@ export default function Header() {
               setNotifOpen(false)
               navigate('/connectors')
             }}
-            className="hidden h-8 w-8 items-center justify-center rounded-xl border border-blue-200 bg-[#F8FAFF] text-[#0B2249] transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 sm:flex 2xl:h-9 2xl:w-9"
+            className="hidden h-7.5 w-7.5 items-center justify-center rounded-xl border border-blue-200 bg-[#F8FAFF] text-[#0B2249] transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 sm:flex 2xl:h-9 2xl:w-9"
             aria-label="Connectors & Integrations"
             title="Connectors & Integrations"
           >
@@ -599,11 +602,28 @@ export default function Header() {
               setNotifOpen(false)
               navigate('/security-policies')
             }}
-            className="hidden h-8 w-8 items-center justify-center rounded-xl border border-blue-200 bg-[#F8FAFF] text-[#0B2249] transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 sm:flex 2xl:h-9 2xl:w-9"
+            className="hidden h-7.5 w-7.5 items-center justify-center rounded-xl border border-blue-200 bg-[#F8FAFF] text-[#0B2249] transition hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/25 sm:flex 2xl:h-9 2xl:w-9"
             aria-label="Security Policies & Settings"
             title="Security Policies & Settings"
           >
             <Settings className="h-3.5 w-3.5 2xl:h-4 2xl:w-4" />
+          </button>
+
+          {/* Sign Out Button */}
+          <button
+            type="button"
+            onClick={() => {
+              setOpenDropdown(null)
+              setNotifOpen(false)
+              logout()
+              navigate('/login', { replace: true })
+            }}
+            title={user?.email ? `Signed in as ${user.email} — Click to sign out` : 'Sign Out'}
+            aria-label="Sign out"
+            className="hidden h-7.5 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-[#E5A83C]/55 bg-[#E5A83C]/16 px-2 text-[0.625rem] font-bold text-[#F3C066] transition hover:bg-[#E5A83C] hover:text-[#040205] focus:outline-none focus:ring-2 focus:ring-[#E5A83C]/40 sm:inline-flex 2xl:h-9 2xl:px-2.5 2xl:text-[0.7rem]"
+          >
+            <LogOut className="h-3.5 w-3.5 shrink-0" />
+            <span>Sign Out</span>
           </button>
         </div>
       </div>
@@ -737,6 +757,19 @@ export default function Header() {
             >
               Customer Feedback
             </NavLink>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false)
+                logout()
+                navigate('/login', { replace: true })
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#E5A83C]/60 bg-[#E5A83C] px-3 py-2.5 text-xs font-bold text-[#040205]"
+            >
+              <LogOut className="h-3.5 w-3.5 text-[#040205]" />
+              <span className="text-[#040205]">Sign Out</span>
+            </button>
           </div>
         </div>
       )}

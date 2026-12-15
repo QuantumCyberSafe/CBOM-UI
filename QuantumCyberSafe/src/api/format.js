@@ -97,3 +97,25 @@ export const SCAN_STATUS_STYLES = {
   failed: 'border-rose-200 bg-rose-50 text-rose-700',
   cancelled: 'border-slate-200 bg-slate-50 text-slate-600',
 }
+
+/** Parse an ISO datetime (UTC) or a date-only "YYYY-MM-DD" (local calendar day). */
+function parseDateish(value) {
+  if (!value) return null
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value))
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  return parseUtc(value)
+}
+
+/** "Dec 9, 2026" */
+export function formatShortDate(value) {
+  const d = parseDateish(value)
+  return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'
+}
+
+/** "Dec 9, 2026 • 14:32" (the stamp style used across the dashboard) */
+export function formatStamp(value) {
+  const d = parseDateish(value)
+  if (!d) return '—'
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })
+  return `${formatShortDate(value)} • ${time}`
+}
